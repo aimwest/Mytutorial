@@ -1,0 +1,3537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyTutorial — O'Level, JAMB & Post-UTME PWA Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              950: '#022c22',
+              900: '#064e3b',
+              800: '#065f46',
+              700: '#047857',
+              600: '#059669',
+              500: '#10b981',
+              100: '#d1fae5',
+              50: '#ecfdf5',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #e8eeeb;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start sm:py-5 sm:px-3">
+
+  <!-- Mobile-First PWA App Shell -->
+  <div id="app-shell" class="w-full max-w-[460px] min-h-screen sm:min-h-[840px] bg-slate-50 sm:rounded-[32px] sm:shadow-2xl sm:border sm:border-slate-200/90 flex flex-col overflow-hidden relative">
+
+    <!-- Top Brand Header -->
+    <header class="bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white px-4 pt-4 pb-3.5 shadow-sm sticky top-0 z-30">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-amber-400 text-brand-950 font-extrabold flex items-center justify-center shadow-inner shrink-0 text-sm">
+              MT
+            </span>
+            <h1 class="text-xl font-extrabold tracking-tight leading-none truncate">
+              MyTutorial
+            </h1>
+          </div>
+          <div class="mt-1.5 flex items-center flex-wrap gap-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-emerald-50 border border-white/15">
+              O'Level, JAMB &amp; Post-UTME
+            </span>
+          </div>
+        </div>
+
+        <!-- Install to Home Screen Trigger -->
+        <button
+          id="install-pwa-btn"
+          type="button"
+          onclick="openInstallModal()"
+          class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-slate-950 shadow transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1" />
+          </svg>
+          <span id="install-btn-label">Install App</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Global 9 Phase 1 Subject Filter Bar -->
+    <section id="subject-bar" aria-label="9 Phase 1 Core Subjects" class="bg-white border-b border-slate-200 px-3 py-2.5 sticky top-0 z-20">
+      <div class="flex items-center justify-between mb-1.5 px-0.5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          9 Phase 1 Subjects
+        </span>
+        <span id="active-subject-pill" class="text-[11px] font-bold text-brand-800 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200/80">
+          English Language / Use of English
+        </span>
+      </div>
+      <div id="subject-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- Populated dynamically with all 9 Phase 1 subjects -->
+      </div>
+    </section>
+
+    <!-- Primary 3 Exam Modes Navigation -->
+    <nav aria-label="Exam Modes" class="bg-slate-100 px-3 pt-2.5 pb-1.5 border-b border-slate-200/80">
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-200/80 p-1 rounded-2xl">
+        <button
+          id="tab-jamb"
+          type="button"
+          onclick="switchExamMode('jamb')"
+          class="py-2 px-2 rounded-xl text-xs font-bold text-center transition cursor-pointer flex flex-col items-center justify-center leading-tight bg-white text-brand-800 shadow-sm"
+        >
+          <span>1. JAMB CBT</span>
+          <span class="text-[10px] font-medium text-slate-500 mt-0.5">UTME Practice</span>
+        </button>
+        <button
+          id="tab-waec"
+          type="button"
+          onclick="switchExamMode('waec')"
+          class="py-2 px-2 rounded-xl text-xs font-bold text-center transition cursor-pointer flex flex-col items-center justify-center leading-tight text-slate-600 hover:text-slate-900"
+        >
+          <span>2. WAEC &amp; NECO</span>
+          <span class="text-[10px] font-medium text-slate-500 mt-0.5">OBJ + Theory</span>
+        </button>
+        <button
+          id="tab-postutme"
+          type="button"
+          onclick="switchExamMode('postutme')"
+          class="py-2 px-2 rounded-xl text-xs font-bold text-center transition cursor-pointer flex flex-col items-center justify-center leading-tight text-slate-600 hover:text-slate-900"
+        >
+          <span>3. Post-UTME</span>
+          <span class="text-[10px] font-medium text-slate-500 mt-0.5">Q&amp;A + Aggregate</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 px-3.5 py-3.5 pb-16 space-y-3.5">
+
+      <!-- =========================================================
+           MODE 1: JAMB CBT PRACTICE
+      ========================================================== -->
+      <section id="view-jamb" aria-label="JAMB CBT Practice" class="space-y-3.5">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">
+                JAMB UTME CBT Simulator
+              </span>
+              <p id="jamb-subtitle" class="text-xs text-slate-500 mt-0.5">
+                Interactive CBT drill for English Language / Use of English.
+              </p>
+            </div>
+
+            <!-- Live Countdown Timer -->
+            <div id="jamb-timer-box" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 border border-brand-200 text-brand-900 font-mono text-sm font-bold shrink-0">
+              <svg class="w-4 h-4 text-brand-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+              </svg>
+              <span id="jamb-timer-display">120:00</span>
+            </div>
+          </div>
+
+          <div class="mt-2.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-[11px]">
+            <span id="jamb-pace-indicator" class="font-semibold text-slate-700">
+              Target pace: ~40s/question (120 min / 180 Qs)
+            </span>
+            <button
+              type="button"
+              onclick="toggleCommonPanel('jamb')"
+              class="font-bold text-brand-700 hover:text-brand-900 underline cursor-pointer shrink-0"
+            >
+              Common Qs &amp; Notes
+            </button>
+          </div>
+
+          <!-- Common Questions & Revision Notes Panel: JAMB -->
+          <div id="common-panel-jamb" class="hidden mt-3 rounded-xl bg-amber-50/80 border border-amber-200 p-3 space-y-2 animate-fade-up">
+            <div class="flex items-center justify-between">
+              <span id="jamb-common-title" class="text-xs font-extrabold text-amber-950">
+                JAMB High-Yield Notes &amp; Common Patterns
+              </span>
+              <button type="button" onclick="toggleCommonPanel('jamb')" class="text-[11px] font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
+                Hide
+              </button>
+            </div>
+            <ul id="jamb-common-list" class="list-disc list-inside text-xs text-slate-700 space-y-1 leading-relaxed"></ul>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex rounded-xl bg-slate-100 p-1">
+              <button
+                id="jamb-scope-single"
+                type="button"
+                onclick="setJambScope('single')"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-slate-900 shadow-2xs"
+              >
+                Current Subject
+              </button>
+              <button
+                id="jamb-scope-utme4"
+                type="button"
+                onclick="setJambScope('utme4')"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900"
+              >
+                4-Subject Mix
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="syncAlocQuestionsForSubject('jamb', appState.selectedSubject, 10)"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300/70 transition cursor-pointer"
+              >
+                Sync API Qs
+              </button>
+              <button
+                type="button"
+                onclick="resetJambSession()"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+              >
+                Reset
+              </button>
+              <button
+                id="jamb-submit-btn"
+                type="button"
+                onclick="submitJambSession()"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-brand-700 hover:bg-brand-800 active:scale-[0.99] shadow-xs transition cursor-pointer"
+              >
+                Submit CBT
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Navigator -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-3 shadow-xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700">
+              Questions (<span id="jamb-answered-count">0</span>/<span id="jamb-total-count">3</span> answered)
+            </span>
+            <span class="text-[11px] text-slate-500">Tap number to jump</span>
+          </div>
+          <div id="jamb-nav-grid" class="grid grid-cols-6 sm:grid-cols-8 gap-1.5"></div>
+        </div>
+
+        <!-- Active JAMB Question Card -->
+        <div id="jamb-question-card" class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs"></div>
+
+        <!-- Instant Score Summary & Explanations -->
+        <div id="jamb-results-panel" class="hidden space-y-3"></div>
+      </section>
+
+      <!-- =========================================================
+           MODE 2: WAEC & NECO MODE (SUB-TABS: OBJECTIVE CBT + THEORY GRADER)
+      ========================================================== -->
+      <section id="view-waec" aria-label="WAEC and NECO Mode" class="hidden space-y-3.5">
+        <!-- Exam Board Selector (WAEC vs NECO) + Common Notes Trigger -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-3 shadow-xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-700">Exam Board Focus:</span>
+            <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="WAEC or NECO">
+              <button
+                id="board-waec-btn"
+                type="button"
+                onclick="setExamBoard('WAEC')"
+                class="px-3 py-1 rounded-[10px] text-xs font-bold transition cursor-pointer bg-brand-700 text-white shadow-2xs"
+              >
+                WAEC
+              </button>
+              <button
+                id="board-neco-btn"
+                type="button"
+                onclick="setExamBoard('NECO')"
+                class="px-3 py-1 rounded-[10px] text-xs font-bold transition cursor-pointer text-slate-700 hover:text-slate-900"
+              >
+                NECO
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200/80">
+            <span id="board-diff-note" class="text-slate-600">
+              WAEC: West African regional syllabus &amp; structured marking schemes.
+            </span>
+            <button
+              type="button"
+              onclick="toggleCommonPanel('waec')"
+              class="font-bold text-brand-700 hover:text-brand-900 underline cursor-pointer shrink-0"
+            >
+              Common Qs &amp; Notes
+            </button>
+          </div>
+
+          <!-- Common Questions & Revision Notes Panel: WAEC & NECO -->
+          <div id="common-panel-waec" class="hidden rounded-xl bg-amber-50/80 border border-amber-200 p-3 space-y-2 animate-fade-up">
+            <div class="flex items-center justify-between">
+              <span id="waec-common-title" class="text-xs font-extrabold text-amber-950">
+                WAEC / NECO Common Questions &amp; Revision Notes
+              </span>
+              <button type="button" onclick="toggleCommonPanel('waec')" class="text-[11px] font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
+                Hide
+              </button>
+            </div>
+            <ul id="waec-common-list" class="list-disc list-inside text-xs text-slate-700 space-y-1 leading-relaxed"></ul>
+          </div>
+        </div>
+
+        <!-- WAEC & NECO Sub-Tab Switcher -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-2 shadow-xs">
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button
+              id="waec-subtab-obj"
+              type="button"
+              onclick="switchWaecSubtab('obj')"
+              class="py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer bg-brand-700 text-white shadow-2xs"
+            >
+              (a) Objective (CBT) Practice
+            </button>
+            <button
+              id="waec-subtab-theory"
+              type="button"
+              onclick="switchWaecSubtab('theory')"
+              class="py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-slate-700 hover:text-slate-900"
+            >
+              (b) Theory Answer Grader
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-Tab 2(a): WAEC / NECO Objective (CBT) Practice -->
+        <div id="waec-panel-obj" class="space-y-3.5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span id="waec-obj-board-label" class="text-[11px] font-bold uppercase tracking-wider text-brand-700">
+                  WAEC Objective (CBT)
+                </span>
+                <p id="waec-obj-subtitle" class="text-xs text-slate-500 mt-0.5">
+                  Objective multiple-choice drills with instant scoring &amp; explanations.
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-brand-50 border border-brand-200 text-brand-900 font-mono text-xs font-bold">
+                  <svg class="w-3.5 h-3.5 text-brand-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+                  </svg>
+                  <span id="waec-obj-timer-display">20:00</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                onclick="syncAlocQuestionsForSubject('waec', appState.selectedSubject, 10)"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300/70 transition cursor-pointer"
+              >
+                Sync API Qs
+              </button>
+              <button
+                type="button"
+                onclick="resetWaecObjSession()"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onclick="submitWaecObjSession()"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-brand-700 hover:bg-brand-800 shadow-xs transition cursor-pointer"
+              >
+                Score OBJ
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-3 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-700">
+                OBJ Questions (<span id="waec-obj-answered-count">0</span>/<span id="waec-obj-total-count">3</span> answered)
+              </span>
+              <span class="text-[11px] text-slate-500">WAEC / NECO Format</span>
+            </div>
+            <div id="waec-obj-nav-grid" class="grid grid-cols-6 gap-1.5"></div>
+          </div>
+
+          <div id="waec-obj-question-card" class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs"></div>
+
+          <div id="waec-obj-results-panel" class="hidden space-y-3"></div>
+        </div>
+
+        <!-- Sub-Tab 2(b): WAEC / NECO Theory Answer Grader -->
+        <div id="waec-panel-theory" class="hidden space-y-3.5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span id="theory-board-pill" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                  WAEC • Marking-Scheme Feedback
+                </span>
+                <h2 class="text-base font-extrabold text-slate-900 mt-1.5">
+                  Theory Answer Grader
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Select a subject and theory prompt, write your answer, and check marking-scheme coverage before time runs out.
+                </p>
+              </div>
+              <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-mono text-xs font-bold shrink-0">
+                <svg class="w-3.5 h-3.5 text-amber-800 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+                </svg>
+                <span id="waec-theory-timer-display">35:00</span>
+              </div>
+            </div>
+
+            <!-- Subject & Question Selector -->
+            <div class="grid grid-cols-1 gap-2.5">
+              <div>
+                <label for="theory-subject-select" class="block text-xs font-bold text-slate-700 mb-1">
+                  1. Select Subject
+                </label>
+                <select
+                  id="theory-subject-select"
+                  onchange="onTheorySubjectChange(this.value)"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600"
+                ></select>
+              </div>
+
+              <div>
+                <label for="theory-question-select" class="block text-xs font-bold text-slate-700 mb-1">
+                  2. Select Theory / Essay Question
+                </label>
+                <select
+                  id="theory-question-select"
+                  onchange="onTheoryQuestionChange(parseInt(this.value, 10))"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600"
+                ></select>
+              </div>
+            </div>
+
+            <!-- Selected Theory Prompt Box -->
+            <div class="rounded-xl bg-brand-50/80 border border-brand-200/80 p-3">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span id="theory-exam-badge" class="text-[11px] font-bold text-brand-800 uppercase tracking-wide">
+                  WAEC / NECO • 15 Marks
+                </span>
+                <span id="theory-topic-badge" class="text-[11px] font-semibold text-slate-600">
+                  Topic
+                </span>
+              </div>
+              <p id="theory-prompt-text" class="text-sm font-bold text-slate-900 leading-snug"></p>
+              <p id="theory-guide-text" class="text-xs text-slate-600 mt-1.5"></p>
+            </div>
+
+            <!-- Student Answer Editor -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="theory-answer-textarea" class="text-xs font-bold text-slate-700">
+                  3. Type or Edit Your Answer
+                </label>
+                <span id="theory-word-counter" class="text-[11px] font-medium text-slate-500">
+                  0 words
+                </span>
+              </div>
+              <textarea
+                id="theory-answer-textarea"
+                rows="6"
+                oninput="updateTheoryWordCounter()"
+                placeholder="Write your theory or essay answer clearly here..."
+                class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 leading-relaxed"
+              ></textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <button
+                type="button"
+                onclick="gradeTheoryResponse()"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white text-sm font-bold shadow-xs transition cursor-pointer"
+              >
+                Grade Theory Answer
+              </button>
+              <button
+                type="button"
+                onclick="loadSampleStudentDraft()"
+                class="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition cursor-pointer"
+              >
+                Load Sample Draft
+              </button>
+              <button
+                type="button"
+                onclick="clearTheoryResponse()"
+                class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Theory Grading Output Card -->
+          <div id="theory-grading-output" class="hidden bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3.5 animate-fade-up"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           MODE 3: POST-UTME MODE (SUB-TABS: PRACTICE Q&A + AGGREGATE)
+      ========================================================== -->
+      <section id="view-postutme" aria-label="Post-UTME Mode" class="hidden space-y-3.5">
+        <!-- Post-UTME Sub-Tab Switcher -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-2 shadow-xs">
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button
+              id="putme-subtab-qa"
+              type="button"
+              onclick="switchPutmeSubtab('qa')"
+              class="py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer bg-brand-700 text-white shadow-2xs"
+            >
+              (a) Practice Q&amp;A
+            </button>
+            <button
+              id="putme-subtab-agg"
+              type="button"
+              onclick="switchPutmeSubtab('agg')"
+              class="py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-slate-700 hover:text-slate-900"
+            >
+              (b) Aggregate Calculator
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-Tab 3(a): Post-UTME Practice Questions & Answers -->
+        <div id="putme-panel-qa" class="space-y-3.5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-xs space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">
+                  Post-UTME Screening Drill
+                </span>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Practice timed screening questions with answers and explanations.
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-brand-50 border border-brand-200 text-brand-900 font-mono text-xs font-bold">
+                  <svg class="w-3.5 h-3.5 text-brand-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+                  </svg>
+                  <span id="putme-timer-display">30:00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+              <button
+                type="button"
+                onclick="toggleCommonPanel('postutme')"
+                class="text-[11px] font-bold text-brand-700 hover:text-brand-900 underline cursor-pointer"
+              >
+                Common Qs &amp; Revision Notes
+              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onclick="syncAlocQuestionsForSubject('postutme', appState.selectedSubject, 10)"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300/70 transition cursor-pointer"
+                >
+                  Sync API Qs
+                </button>
+                <button
+                  type="button"
+                  onclick="resetPutmeQaSession()"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+                >
+                  Reset Q&amp;A
+                </button>
+              </div>
+            </div>
+
+            <!-- Common Questions & Revision Notes Panel: Post-UTME -->
+            <div id="common-panel-postutme" class="hidden rounded-xl bg-amber-50/80 border border-amber-200 p-3 space-y-2 animate-fade-up">
+              <div class="flex items-center justify-between">
+                <span id="putme-common-title" class="text-xs font-extrabold text-amber-950">
+                  Post-UTME Common Patterns &amp; Screening Notes
+                </span>
+                <button type="button" onclick="toggleCommonPanel('postutme')" class="text-[11px] font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
+                  Hide
+                </button>
+              </div>
+              <ul id="putme-common-list" class="list-disc list-inside text-xs text-slate-700 space-y-1 leading-relaxed"></ul>
+            </div>
+
+            <!-- University Screening Focus Filter -->
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <label for="putme-school-filter" class="text-xs font-bold text-slate-700">
+                Screening Style:
+              </label>
+              <select
+                id="putme-school-filter"
+                onchange="onPutmeFilterChange()"
+                class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600"
+              >
+                <option value="ALL">All Screening Styles</option>
+                <option value="UNILAG / UI / OAU Style">UNILAG / UI / OAU Style</option>
+                <option value="General Federal / State P-UTME">General Federal / State P-UTME</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="putme-qa-list" class="space-y-3">
+            <!-- Populated dynamically with interactive Q&A cards -->
+          </div>
+        </div>
+
+        <!-- Sub-Tab 3(b): Post-UTME Aggregate Score Calculator -->
+        <div id="putme-panel-agg" class="hidden space-y-3.5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3.5">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                Admission Score Estimator
+              </span>
+              <h2 class="text-base font-extrabold text-slate-900 mt-1.5">
+                Aggregate Score Calculator
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Adjust your UTME score, O'Level grades, and Post-UTME score to estimate your aggregate out of 100.
+              </p>
+            </div>
+
+            <!-- Formula Preset -->
+            <div>
+              <label for="agg-formula-select" class="block text-xs font-bold text-slate-700 mb-1">
+                Screening Formula Preset
+              </label>
+              <select
+                id="agg-formula-select"
+                onchange="onAggregateFormulaChange()"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600"
+              >
+                <option value="fifty_fifty">50 / 50 Screening (JAMB ÷ 8 [50] + P-UTME ÷ 2 [50])</option>
+                <option value="unilag_style">UNILAG-Style (JAMB ÷ 8 [50] + P-UTME [30] + O'Level [20])</option>
+                <option value="oau_style">OAU-Style (JAMB ÷ 8 [50] + P-UTME ÷ 2.5 [40] + O'Level [10])</option>
+                <option value="custom_weights">Custom Percentage Weights</option>
+              </select>
+              <p id="agg-formula-note" class="text-[11px] text-slate-500 mt-1"></p>
+            </div>
+
+            <!-- Custom Weights Box -->
+            <div id="agg-custom-box" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-950">Custom Weights (%)</span>
+                <span id="agg-custom-sum" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-800 border border-amber-200">
+                  Total: 100%
+                </span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700">JAMB %</label>
+                  <input id="agg-w-jamb" type="number" min="0" max="100" value="50" oninput="computeAggregateScore()" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700">P-UTME %</label>
+                  <input id="agg-w-putme" type="number" min="0" max="100" value="30" oninput="computeAggregateScore()" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700">O'Level %</label>
+                  <input id="agg-w-olevel" type="number" min="0" max="100" value="20" oninput="computeAggregateScore()" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Target Course -->
+            <div>
+              <label for="agg-course-select" class="block text-xs font-bold text-slate-700 mb-1">
+                Target Course
+              </label>
+              <select
+                id="agg-course-select"
+                onchange="computeAggregateScore()"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600"
+              >
+                <option value="Medicine & Surgery">Medicine &amp; Surgery</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Law">Law</option>
+                <option value="Accounting">Accounting</option>
+                <option value="Economics">Economics</option>
+                <option value="Mass Communication">Mass Communication</option>
+              </select>
+            </div>
+
+            <!-- UTME Score & Post-UTME Score Inputs -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="agg-jamb-input" class="block text-xs font-bold text-slate-700 mb-1">
+                  UTME Score (0–400)
+                </label>
+                <input
+                  id="agg-jamb-input"
+                  type="number"
+                  min="0"
+                  max="400"
+                  value="260"
+                  oninput="computeAggregateScore()"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600"
+                />
+              </div>
+              <div>
+                <label for="agg-putme-input" class="block text-xs font-bold text-slate-700 mb-1">
+                  Post-UTME Score (0–100)
+                </label>
+                <input
+                  id="agg-putme-input"
+                  type="number"
+                  min="0"
+                  max="100"
+                  value="70"
+                  oninput="computeAggregateScore()"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600"
+                />
+              </div>
+            </div>
+
+            <!-- 5 O'Level Grades -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-slate-700">5 Key O'Level Grades</span>
+                <span id="agg-olevel-credits-label" class="text-[11px] font-bold text-brand-700">
+                  5/5 Credits
+                </span>
+              </div>
+              <div id="agg-olevel-grid" class="grid grid-cols-5 gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Aggregate Score & Standing Card -->
+          <div id="agg-result-card" class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Install Prompt Modal -->
+    <div
+      id="install-modal"
+      class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-3"
+      onclick="handleInstallBackdropClick(event)"
+    >
+      <div class="w-full max-w-[420px] bg-white rounded-3xl p-5 shadow-2xl border border-slate-200 animate-fade-up space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-brand-800 text-amber-300 font-extrabold text-lg flex items-center justify-center shadow">
+              MT
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">Install MyTutorial</h3>
+              <p class="text-xs text-slate-500">Fast browser PWA — no heavy Play Store file</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="closeInstallModal()"
+            class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+            aria-label="Close modal"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-200/80 leading-relaxed">
+          Tap <strong>Add to Home Screen</strong> to pin MyTutorial to your phone for quick access to JAMB CBT, WAEC/NECO Objective &amp; Theory Grading, and Post-UTME Q&amp;A + Aggregate calculation.
+        </p>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="confirmInstallPrompt()"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow cursor-pointer"
+          >
+            Add to Home Screen
+          </button>
+          <button
+            type="button"
+            onclick="closeInstallModal()"
+            class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div
+      id="toast-box"
+      class="hidden fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg whitespace-nowrap"
+    ></div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 9 PHASE 1 SUBJECTS DEFINITION
+    // =========================================================================
+    const SUBJECTS_PHASE_1 = [
+      { short: "English", label: "English Language / Use of English" },
+      { short: "Maths", label: "General Mathematics" },
+      { short: "Biology", label: "Biology" },
+      { short: "Chemistry", label: "Chemistry" },
+      { short: "Physics", label: "Physics" },
+      { short: "Economics", label: "Economics" },
+      { short: "Government", label: "Government" },
+      { short: "Accounting", label: "Financial Accounting" },
+      { short: "Literature", label: "Literature-in-English" }
+    ];
+
+    // =========================================================================
+    // 2. JAMB CBT QUESTION BANK (ALL 9 SUBJECTS — STANDARD ENGLISH)
+    // =========================================================================
+    const JAMB_QUESTIONS = {
+      "English Language / Use of English": [
+        {
+          id: "j-eng-1",
+          topic: "Registers & Collocations",
+          question: "The committee decided to _____ the meeting until next Monday due to power outage.",
+          options: ["postpone", "admit", "conclude", "resist"],
+          correct: 0,
+          en: "'Postpone' means to delay or reschedule an event to a later date."
+        },
+        {
+          id: "j-eng-2",
+          topic: "Antonyms (Opposite in Meaning)",
+          question: "Choose the word nearly OPPOSITE in meaning to 'DILIGENT':",
+          options: ["Industrious", "Slothful", "Careful", "Attentive"],
+          correct: 1,
+          en: "'Diligent' means hardworking and thorough; 'slothful' means lazy or idle."
+        },
+        {
+          id: "j-eng-3",
+          topic: "Sentence Interpretation",
+          question: "Had Kemi arrived ten minutes earlier, she would have caught the morning bus. This means:",
+          options: [
+            "Kemi arrived early and caught the bus",
+            "Kemi missed the bus because she arrived late",
+            "The morning bus did not run",
+            "Kemi caught a later bus after ten minutes"
+          ],
+          correct: 1,
+          en: "Third conditional ('Had + past participle... would have + past participle') describes an unreal past condition: Kemi arrived late and missed the bus."
+        }
+      ],
+      "General Mathematics": [
+        {
+          id: "j-math-1",
+          topic: "Simultaneous Linear Equations",
+          question: "Solve for x if 2x + y = 9 and x - y = 3.",
+          options: ["2", "3", "4", "6"],
+          correct: 2,
+          en: "Add the two equations to eliminate y: (2x + y) + (x - y) = 9 + 3 => 3x = 12 => x = 4."
+        },
+        {
+          id: "j-math-2",
+          topic: "Simple Interest",
+          question: "Find the simple interest on ₦50,000 for 2 years at 6% per annum.",
+          options: ["₦3,000", "₦6,000", "₦12,000", "₦56,000"],
+          correct: 1,
+          en: "Simple Interest = (P × R × T) / 100 = (50,000 × 6 × 2) / 100 = ₦6,000."
+        },
+        {
+          id: "j-math-3",
+          topic: "Angles on a Straight Line",
+          question: "Two supplementary angles are in the ratio 2 : 3. Find the larger angle.",
+          options: ["36°", "72°", "108°", "144°"],
+          correct: 2,
+          en: "Supplementary angles sum to 180°. The larger share is (3 / 5) × 180° = 108°."
+        }
+      ],
+      "Biology": [
+        {
+          id: "j-bio-1",
+          topic: "Plant Physiology",
+          question: "Which pigment traps light energy for photosynthesis in green plants?",
+          options: ["Haemoglobin", "Chlorophyll", "Melanin", "Keratin"],
+          correct: 1,
+          en: "Chlorophyll inside chloroplasts absorbs light energy used during photosynthesis."
+        },
+        {
+          id: "j-bio-2",
+          topic: "Human Circulatory System",
+          question: "Which blood vessel carries oxygenated blood from the lungs to the left atrium of the heart?",
+          options: ["Pulmonary artery", "Pulmonary vein", "Vena cava", "Aorta"],
+          correct: 1,
+          en: "The pulmonary vein carries oxygen-rich blood from the lungs back to the left atrium of the heart."
+        },
+        {
+          id: "j-bio-3",
+          topic: "Ecology",
+          question: "Organisms that feed on dead organic matter and recycle nutrients are called:",
+          options: ["Producers", "Decomposers", "Herbivores", "Carnivores"],
+          correct: 1,
+          en: "Decomposers such as fungi and saprophytic bacteria break down dead organic matter and return nutrients to the soil."
+        }
+      ],
+      "Chemistry": [
+        {
+          id: "j-chem-1",
+          topic: "Atomic Structure & Bonding",
+          question: "An element has atomic number 11. What is its electronic configuration?",
+          options: ["2, 8, 1", "2, 7, 2", "2, 8, 2", "2, 6, 3"],
+          correct: 0,
+          en: "An atom with atomic number 11 (sodium) has 11 electrons arranged as 2, 8, 1 across its shells."
+        },
+        {
+          id: "j-chem-2",
+          topic: "Acids, Bases & Salts",
+          question: "Which gas is evolved when dilute hydrochloric acid reacts with zinc granules?",
+          options: ["Oxygen", "Chlorine", "Hydrogen", "Nitrogen"],
+          correct: 2,
+          en: "Zinc displaces hydrogen from dilute hydrochloric acid: Zn + 2HCl -> ZnCl₂ + H₂."
+        },
+        {
+          id: "j-chem-3",
+          topic: "Separation Techniques",
+          question: "Which method is most suitable for separating ethanol from water?",
+          options: ["Filtration", "Fractional distillation", "Decantation", "Magnetism"],
+          correct: 1,
+          en: "Ethanol and water are miscible liquids with distinct boiling points (~78°C and 100°C), so fractional distillation is used."
+        }
+      ],
+      "Physics": [
+        {
+          id: "j-phy-1",
+          topic: "Units & Measurements",
+          question: "Which of the following is a derived SI unit?",
+          options: ["Kilogram (kg)", "Second (s)", "Newton (N)", "Kelvin (K)"],
+          correct: 2,
+          en: "The newton (kg·m/s²) is a derived SI unit, whereas kilogram, second, and kelvin are fundamental base units."
+        },
+        {
+          id: "j-phy-2",
+          topic: "Work, Energy & Power",
+          question: "A force of 25 N moves a box 4 m along a horizontal floor in the direction of the force. Work done is:",
+          options: ["6.25 J", "29 J", "100 J", "400 J"],
+          correct: 2,
+          en: "Work done W = Force × distance = 25 N × 4 m = 100 J."
+        },
+        {
+          id: "j-phy-3",
+          topic: "Heat & Thermodynamics",
+          question: "Heat transfer through a metal rod mainly occurs by:",
+          options: ["Conduction", "Convection", "Radiation", "Evaporation"],
+          correct: 0,
+          en: "In solid metals, heat is transferred primarily through conduction."
+        }
+      ],
+      "Economics": [
+        {
+          id: "j-econ-1",
+          topic: "Scarcity & Choice",
+          question: "The fundamental economic problem of scarcity arises because:",
+          options: [
+            "Money is always in short supply",
+            "Human wants are unlimited while resources to satisfy them are limited",
+            "Governments fail to print enough currency",
+            "Producers refuse to manufacture goods"
+          ],
+          correct: 1,
+          en: "Scarcity occurs because human wants are unlimited relative to limited productive resources."
+        },
+        {
+          id: "j-econ-2",
+          topic: "Market Structures",
+          question: "A market with only one seller of a product that has no close substitutes is a:",
+          options: ["Perfect competition", "Monopoly", "Oligopoly", "Barter market"],
+          correct: 1,
+          en: "A monopoly exists when a single seller supplies a good with no close substitutes."
+        },
+        {
+          id: "j-econ-3",
+          topic: "National Income",
+          question: "Gross Domestic Product (GDP) measures the total value of final goods and services produced:",
+          options: [
+            "Within a country's borders in a given period",
+            "Only by citizens living abroad",
+            "Excluding government spending",
+            "Only in the agricultural sector"
+          ],
+          correct: 0,
+          en: "GDP measures final output produced within a country's geographical borders during a specified period."
+        }
+      ],
+      "Government": [
+        {
+          id: "j-gov-1",
+          topic: "Forms & Systems of Government",
+          question: "A major feature of a presidential system of government is:",
+          options: [
+            "Fusion of executive and legislature",
+            "Fixed tenure for the president independent of legislature",
+            "Hereditary monarch as head of state",
+            "No written constitution"
+          ],
+          correct: 1,
+          en: "In a presidential system, the president holds a fixed tenure separate from legislative confidence votes."
+        },
+        {
+          id: "j-gov-2",
+          topic: "Citizenship & Rights",
+          question: "Which of the following is a civic duty of a citizen?",
+          options: ["Paying taxes honestly", "Ignoring traffic laws", "Avoiding national service", "Spreading false rumours"],
+          correct: 0,
+          en: "Paying taxes, obeying laws, and defending the state are core responsibilities of citizenship."
+        },
+        {
+          id: "j-gov-3",
+          topic: "International Organizations",
+          question: "ECOWAS was primarily established to promote economic integration and cooperation in:",
+          options: ["East Africa", "West Africa", "Southern Africa", "North Africa"],
+          correct: 1,
+          en: "ECOWAS (Economic Community of West African States) promotes regional integration and stability in West Africa."
+        }
+      ],
+      "Financial Accounting": [
+        {
+          id: "j-acc-1",
+          topic: "Accounting Equation",
+          question: "If a business has Assets of ₦450,000 and Liabilities of ₦130,000, what is its Capital (Equity)?",
+          options: ["₦580,000", "₦320,000", "₦130,000", "₦450,000"],
+          correct: 1,
+          en: "Capital = Assets - Liabilities = ₦450,000 - ₦130,000 = ₦320,000."
+        },
+        {
+          id: "j-acc-2",
+          topic: "Books of Original Entry",
+          question: "Which subsidiary book is used to record credit sales of goods?",
+          options: ["Purchases journal", "Sales journal", "Cash book", "Petty cash book"],
+          correct: 1,
+          en: "The Sales Journal (Sales Day Book) records goods sold on credit."
+        },
+        {
+          id: "j-acc-3",
+          topic: "Depreciation",
+          question: "Under the straight-line method, annual depreciation on a ₦120,000 machine with ₦20,000 scrap value over 5 years is:",
+          options: ["₦20,000", "₦24,000", "₦100,000", "₦4,000"],
+          correct: 0,
+          en: "Annual Depreciation = (Cost - Scrap Value) / Useful Life = (120,000 - 20,000) / 5 = ₦20,000 per year."
+        }
+      ],
+      "Literature-in-English": [
+        {
+          id: "j-lit-1",
+          topic: "Figures of Speech",
+          question: "'The classroom was a zoo during break time' is an example of:",
+          options: ["Simile", "Metaphor", "Personification", "Irony"],
+          correct: 1,
+          en: "Describing the classroom directly as 'a zoo' without 'like' or 'as' is a metaphor."
+        },
+        {
+          id: "j-lit-2",
+          topic: "Drama Terms",
+          question: "A long speech delivered by a character alone on stage revealing inner thoughts is a:",
+          options: ["Soliloquy", "Aside", "Dialogue", "Chorus"],
+          correct: 0,
+          en: "A soliloquy is delivered by a character alone on stage to express inner thoughts and feelings."
+        },
+        {
+          id: "j-lit-3",
+          topic: "Poetry & Stanza Structure",
+          question: "A fourteen-line poem typically structured around a thematic turn or rhyme scheme is a:",
+          options: ["Ballad", "Sonnet", "Elegy", "Limerick"],
+          correct: 1,
+          en: "A sonnet is traditionally a 14-line poem."
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 3. WAEC & NECO OBJECTIVE (CBT) QUESTION BANK (ALL 9 SUBJECTS)
+    // =========================================================================
+    const WAEC_OBJ_QUESTIONS = {
+      "English Language / Use of English": [
+        {
+          id: "w-eng-1",
+          topic: "Concord & Subject-Verb Agreement",
+          question: "Neither the teachers nor the principal _____ present at the assembly ground.",
+          options: ["were", "was", "are", "have been"],
+          correct: 1,
+          en: "With 'neither... nor', the verb agrees with the nearer subject—'the principal' (singular) takes 'was'."
+        },
+        {
+          id: "w-eng-2",
+          topic: "Prepositions & Idiomatic Usage",
+          question: "The students were congratulated _____ their outstanding WAEC results.",
+          options: ["for", "on", "at", "with"],
+          correct: 1,
+          en: "In standard English usage, a person is congratulated 'on' an achievement."
+        },
+        {
+          id: "w-eng-3",
+          topic: "Vowel Sounds (Oral English)",
+          question: "Which word contains the /ʌ/ vowel sound as in 'cup'?",
+          options: ["Put", "Blood", "Pull", "Book"],
+          correct: 1,
+          en: "'Blood' features the short vowel /ʌ/ as in 'cup', whereas 'put', 'pull', and 'book' have /ʊ/."
+        }
+      ],
+      "General Mathematics": [
+        {
+          id: "w-math-1",
+          topic: "Mensuration & Geometry",
+          question: "The perimeter of a rectangle is 36 cm. If its length is 10 cm, find its breadth.",
+          options: ["6 cm", "8 cm", "16 cm", "26 cm"],
+          correct: 1,
+          en: "Perimeter = 2(L + B) => 36 = 2(10 + B) => 18 = 10 + B => B = 8 cm."
+        },
+        {
+          id: "w-math-2",
+          topic: "Statistics (Mean & Mode)",
+          question: "Find the mode of the set of scores: 4, 7, 5, 7, 9, 7, 4, 8.",
+          options: ["4", "6.5", "7", "8"],
+          correct: 2,
+          en: "The mode is the most frequent score; 7 occurs three times."
+        },
+        {
+          id: "w-math-3",
+          topic: "Trigonometry",
+          question: "If sin θ = 3/5 and θ is acute, what is cos θ?",
+          options: ["3/4", "4/5", "5/3", "1/5"],
+          correct: 1,
+          en: "In a 3-4-5 right triangle with opposite = 3 and hypotenuse = 5, adjacent = 4, so cos θ = 4/5."
+        }
+      ],
+      "Biology": [
+        {
+          id: "w-bio-1",
+          topic: "Cell Division & Reproduction",
+          question: "Which type of cell division produces gametes (sex cells) with half the chromosome number?",
+          options: ["Mitosis", "Meiosis", "Binary fission", "Budding"],
+          correct: 1,
+          en: "Meiosis reduces chromosome number by half to form haploid gametes."
+        },
+        {
+          id: "w-bio-2",
+          topic: "Excretion in Plants",
+          question: "Which of the following is a major waste product excreted by green plants during daytime?",
+          options: ["Urea", "Oxygen", "Uric acid", "Ammonia"],
+          correct: 1,
+          en: "During daytime photosynthesis, oxygen is released as a by-product through stomata."
+        },
+        {
+          id: "w-bio-3",
+          topic: "Support & Movement",
+          question: "Which tissue connects bone to bone at a joint?",
+          options: ["Tendon", "Ligament", "Cartilage", "Xylem"],
+          correct: 1,
+          en: "Ligaments connect bone to bone, whereas tendons connect muscle to bone."
+        }
+      ],
+      "Chemistry": [
+        {
+          id: "w-chem-1",
+          topic: "Periodic Table",
+          question: "Elements in the same group of the Periodic Table have the same:",
+          options: ["Number of electron shells", "Number of valence electrons", "Atomic mass", "Number of neutrons"],
+          correct: 1,
+          en: "Elements in the same group have the same number of valence electrons in their outermost shell."
+        },
+        {
+          id: "w-chem-2",
+          topic: "Electrolysis",
+          question: "During electrolysis, reduction takes place at the:",
+          options: ["Anode", "Cathode", "Salt bridge", "Voltmeter"],
+          correct: 1,
+          en: "Reduction (gain of electrons) occurs at the cathode, while oxidation occurs at the anode."
+        },
+        {
+          id: "w-chem-3",
+          topic: "Air & Combustion",
+          question: "Which gas makes up approximately 78% by volume of dry atmospheric air?",
+          options: ["Oxygen", "Carbon(IV) oxide", "Nitrogen", "Argon"],
+          correct: 2,
+          en: "Dry air consists of approximately 78% nitrogen, 21% oxygen, and ~1% other gases."
+        }
+      ],
+      "Physics": [
+        {
+          id: "w-phy-1",
+          topic: "Light & Reflection",
+          question: "An image formed by a plane mirror is always:",
+          options: [
+            "Real, inverted, and magnified",
+            "Virtual, upright, and laterally inverted",
+            "Real, upright, and diminished",
+            "Virtual, inverted, and magnified"
+          ],
+          correct: 1,
+          en: "A plane mirror forms a virtual, erect image of equal size that is laterally inverted."
+        },
+        {
+          id: "w-phy-2",
+          topic: "Simple Machines",
+          question: "A machine has a velocity ratio of 5 and mechanical advantage of 4. Its efficiency is:",
+          options: ["20%", "80%", "90%", "125%"],
+          correct: 1,
+          en: "Efficiency = (MA / VR) × 100% = (4 / 5) × 100% = 80%."
+        },
+        {
+          id: "w-phy-3",
+          topic: "Sound Waves",
+          question: "Sound waves cannot travel through a vacuum because sound is a:",
+          options: ["Transverse wave", "Mechanical wave", "Electromagnetic wave", "Radio wave"],
+          correct: 1,
+          en: "Sound is a mechanical wave that requires a material medium to travel."
+        }
+      ],
+      "Economics": [
+        {
+          id: "w-econ-1",
+          topic: "Utility & Demand",
+          question: "As a consumer consumes more units of a commodity in succession, marginal utility generally:",
+          options: ["Increases continuously", "Dimishes (decreases)", "Remains infinite", "Becomes negative immediately"],
+          correct: 1,
+          en: "According to the law of diminishing marginal utility, additional satisfaction per extra unit declines."
+        },
+        {
+          id: "w-econ-2",
+          topic: "Public Finance",
+          question: "A tax levied directly on an individual's or firm's income and wealth is a:",
+          options: ["Direct tax", "Excise duty", "Customs tariff", "Value-added tax"],
+          correct: 0,
+          en: "Direct taxes are levied directly on income or property and borne by the taxpayer."
+        },
+        {
+          id: "w-econ-3",
+          topic: "International Trade",
+          question: "Comparative advantage in trade means a country should specialize in producing goods where it has:",
+          options: [
+            "The lowest opportunity cost",
+            "The highest tariff barrier",
+            "Zero labour force",
+            "No domestic demand"
+          ],
+          correct: 0,
+          en: "Comparative advantage is based on producing goods at a lower opportunity cost than trading partners."
+        }
+      ],
+      "Government": [
+        {
+          id: "w-gov-1",
+          topic: "Constitutionalism",
+          question: "Constitutionalism means that:",
+          options: [
+            "Government powers are limited and regulated by the constitution",
+            "The ruler is above the law",
+            "Elections are suspended indefinitely",
+            "There is no judiciary"
+          ],
+          correct: 0,
+          en: "Constitutionalism requires that government authority be exercised within constitutional limits."
+        },
+        {
+          id: "w-gov-2",
+          topic: "Public Administration",
+          question: "A major characteristic of the civil service is:",
+          options: ["Political neutrality / permanence", "Partisan campaign activism", "Frequent replacement after every election", "Profit maximization"],
+          correct: 0,
+          en: "The civil service is permanent, non-partisan, and serves successive governments."
+        },
+        {
+          id: "w-gov-3",
+          topic: "Local Government",
+          question: "Local government councils in Nigeria exist primarily to:",
+          options: [
+            "Bring governance and basic services closer to grassroots communities",
+            "Negotiate foreign treaties",
+            "Issue national currency",
+            "Conduct supreme court appeals"
+          ],
+          correct: 0,
+          en: "Local governments deliver grassroots administration and local public services."
+        }
+      ],
+      "Financial Accounting": [
+        {
+          id: "w-acc-1",
+          topic: "Bank Reconciliation",
+          question: "Cheques issued by a business to suppliers that have not yet been presented to the bank for payment are called:",
+          options: ["Unpresented cheques", "Uncredited lodgements", "Dishonoured cheques", "Standing orders"],
+          correct: 0,
+          en: "Unpresented cheques are cheques issued by the business that have not yet been presented to the bank."
+        },
+        {
+          id: "w-acc-2",
+          topic: "Capital vs. Revenue Expenditure",
+          question: "Purchasing a delivery van for business operations is an example of:",
+          options: ["Revenue expenditure", "Capital expenditure", "Fictitious asset", "Current liability"],
+          correct: 1,
+          en: "Acquiring a long-term asset such as a delivery van for ongoing operations is capital expenditure."
+        },
+        {
+          id: "w-acc-3",
+          topic: "Control Accounts",
+          question: "A Sales Ledger Control Account helps a business to:",
+          options: [
+            "Check arithmetic accuracy of receivables and detect errors/fraud",
+            "Calculate employees' annual leave",
+            "Replace the cash book",
+            "Value closing inventory at market price"
+          ],
+          correct: 0,
+          en: "Control accounts verify ledger accuracy and help detect posting errors or omissions."
+        }
+      ],
+      "Literature-in-English": [
+        {
+          id: "w-lit-1",
+          topic: "Drama & Tragedy",
+          question: "The purging or cleansing of emotions (pity and fear) experienced by an audience in tragedy is called:",
+          options: ["Catharsis", "Satire", "Farce", "Epigram"],
+          correct: 0,
+          en: "Catharsis refers to the emotional release or cleansing experienced by the audience in tragedy."
+        },
+        {
+          id: "w-lit-2",
+          topic: "Narrative Point of View",
+          question: "A narrator who knows the thoughts and feelings of all characters is:",
+          options: ["First-person limited", "Omniscient", "Unreliable observer", "Dramatic monologue"],
+          correct: 1,
+          en: "An omniscient third-person narrator has unrestricted knowledge of characters' thoughts and events."
+        },
+        {
+          id: "w-lit-3",
+          topic: "Sound Devices in Poetry",
+          question: "Repetition of initial consonant sounds in closely connected words—such as 'wild and windy'—is:",
+          options: ["Alliteration", "Assonance", "Onomatopoeia", "Pun"],
+          correct: 0,
+          en: "Alliteration is the repetition of initial consonant sounds in nearby words."
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 4. WAEC & NECO THEORY ANSWER GRADER BANK (ALL 9 SUBJECTS)
+    // =========================================================================
+    const THEORY_BANK = {
+      "Financial Accounting": [
+        {
+          title: "Trial Balance Agreement Despite Errors",
+          examInfo: "Theory • 15 Marks",
+          topic: "Double Entry & Trial Balance",
+          prompt: "Explain three (3) reasons why a Trial Balance may still agree even when errors exist in the books.",
+          guide: "State clear error types and explain why debit and credit totals remain equal.",
+          maxMarks: 15,
+          points: [
+            {
+              label: "Error of original entry (wrong figure entered on both debit & credit)",
+              keywords: ["original entry", "wrong amount", "incorrect figure", "both sides", "equal"],
+              marks: 5
+            },
+            {
+              label: "Error of omission (complete transaction left out of books)",
+              keywords: ["omission", "omitted", "left out", "not recorded", "completely"],
+              marks: 5
+            },
+            {
+              label: "Error of commission or compensating errors (equal & opposite)",
+              keywords: ["commission", "compensating", "wrong account", "opposite", "cancel"],
+              marks: 5
+            }
+          ],
+          sampleDraft: "A trial balance can still balance when there is an error of original entry where an incorrect amount is recorded on both debit and credit sides, an error of omission where a transaction is completely omitted, or compensating errors that cancel each other out.",
+          tipEn: "Name each error precisely and explain why debit and credit totals stay equal."
+        },
+        {
+          title: "Prepayments & Accruals in Final Accounts",
+          examInfo: "Theory • 15 Marks",
+          topic: "Adjustments in Final Accounts",
+          prompt: "Distinguish between prepaid expenses and accrued expenses, and state how each is treated in the Statement of Profit or Loss and Statement of Financial Position.",
+          guide: "Clarify timing (paid in advance vs. owing at year-end) and financial statement treatment.",
+          maxMarks: 15,
+          points: [
+            {
+              label: "Prepaid expense definition (paid in advance for future period)",
+              keywords: ["prepaid", "advance", "future", "next period", "already paid"],
+              marks: 5
+            },
+            {
+              label: "Accrued expense definition (incurred/owed at year-end, unpaid)",
+              keywords: ["accrued", "owed", "owing", "unpaid", "incurred"],
+              marks: 5
+            },
+            {
+              label: "Treatment in income statement & balance sheet (deduct/add; asset vs liability)",
+              keywords: ["current asset", "current liability", "deduct", "add", "statement of financial position"],
+              marks: 5
+            }
+          ],
+          sampleDraft: "A prepaid expense is paid in advance for future periods and is deducted from expense in profit or loss while appearing as a current asset. An accrued expense is incurred in the current period but unpaid at year-end, added to expense in profit or loss and shown as a current liability.",
+          tipEn: "State both the income statement adjustment and whether the balance is a current asset or current liability."
+        }
+      ],
+      "Literature-in-English": [
+        {
+          title: "Character Motivation & Tragic Downfall",
+          examInfo: "Essay • 20 Marks",
+          topic: "Prose & Drama Essay",
+          prompt: "Discuss how excessive pride or unchecked ambition leads to a central character's downfall in a prose or drama text you have studied.",
+          guide: "Introduce the character and flaw, analyze key actions/consequences, and link to the central theme.",
+          maxMarks: 20,
+          points: [
+            {
+              label: "Clear introduction identifying character, trait (pride/ambition), and conflict",
+              keywords: ["pride", "ambition", "character", "downfall", "conflict", "tragic"],
+              marks: 7
+            },
+            {
+              label: "Analysis of key choices & warning signs ignored",
+              keywords: ["arrogance", "overconfidence", "warning", "choice", "decision", "power"],
+              marks: 7
+            },
+            {
+              label: "Consequences, textual reference, and thematic lesson",
+              keywords: ["consequence", "fall", "theme", "lesson", "scene", "chapter"],
+              marks: 6
+            }
+          ],
+          sampleDraft: "In a tragic drama or prose work, unchecked pride and ambition blind a central character to wise advice. Overconfidence fuels rash decisions that escalate conflict, resulting in severe consequences, downfall, and a clear thematic warning against hubris.",
+          tipEn: "Avoid mere plot retelling; connect character decisions directly to the downfall and theme."
+        },
+        {
+          title: "Imagery & Mood in Poetry",
+          examInfo: "Poetry • 15 Marks",
+          topic: "Poetic Devices & Tone",
+          prompt: "Explain how a poet uses imagery and tone to convey mood in a poem you have studied.",
+          guide: "Define imagery and tone/mood, cite specific vivid images, and explain their emotional impact.",
+          maxMarks: 15,
+          points: [
+            {
+              label: "Explanation of imagery (visual, auditory, sensory pictures)",
+              keywords: ["imagery", "visual", "picture", "sensory", "vivid"],
+              marks: 5
+            },
+            {
+              label: "Identification of tone and resulting mood",
+              keywords: ["tone", "mood", "sombre", "hopeful", "melancholy", "atmosphere"],
+              marks: 5
+            },
+            {
+              label: "Link between poetic diction/images and reader effect",
+              keywords: ["diction", "effect", "feeling", "poem", "stanza"],
+              marks: 5
+            }
+          ],
+          sampleDraft: "The poet uses vivid sensory imagery and deliberate diction to establish a clear tone and mood. Through concrete visual images and shifts in tone, the poem deepens the reader's emotional response to the central situation.",
+          tipEn: "Distinguish the speaker's tone from the mood experienced by the reader."
+        }
+      ],
+      "English Language / Use of English": [
+        {
+          title: "Expository Essay Outline: Digital Learning",
+          examInfo: "Continuous Writing • 20 Marks",
+          topic: "Expository Writing",
+          prompt: "Outline the main points for an expository essay on: 'The Impact of Digital Platforms on Secondary School Exam Preparation in Nigeria.'",
+          guide: "Include clear introduction, practical benefits, real constraints (data, power, focus), and conclusion.",
+          maxMarks: 20,
+          points: [
+            {
+              label: "Introduction stating topic scope & digital exam prep context",
+              keywords: ["introduction", "digital", "exam", "students", "platform", "preparation"],
+              marks: 6
+            },
+            {
+              label: "Key advantages (instant feedback, practice drills, flexible revision)",
+              keywords: ["practice", "feedback", "revision", "cbt", "benefit", "flexible"],
+              marks: 7
+            },
+            {
+              label: "Challenges & balanced conclusion (data cost, electricity, discipline)",
+              keywords: ["data", "power", "distraction", "conclusion", "balance", "cost"],
+              marks: 7
+            }
+          ],
+          sampleDraft: "An expository essay on digital exam platforms should introduce how online tools support WAEC, NECO, and JAMB preparation, explain benefits like timed practice and instant feedback, address challenges such as data costs, power supply, and distraction, and end with a balanced conclusion.",
+          tipEn: "Keep expository writing objective, clear, and structured around distinct paragraphs."
+        }
+      ],
+      "General Mathematics": [
+        {
+          title: "Area of Triangle & Heron's Formula",
+          examInfo: "Theory • 15 Marks",
+          topic: "Mensuration & Trigonometry",
+          prompt: "Explain how to calculate the area of a triangle when two sides and the included angle are given, and state when Heron's formula is preferred.",
+          guide: "Write Area = ½ab sin θ and explain when all three sides are given.",
+          maxMarks: 15,
+          points: [
+            {
+              label: "Formula Area = ½ab sin θ with included angle",
+              keywords: ["sin", "included angle", "1/2", "half", "area", "ab"],
+              marks: 6
+            },
+            {
+              label: "Step-by-step substitution and square units",
+              keywords: ["substitute", "angle", "sides", "units", "calculate"],
+              marks: 4
+            },
+            {
+              label: "Heron's formula condition (three sides known / semi-perimeter)",
+              keywords: ["heron", "three sides", "semi-perimeter", "sides"],
+              marks: 5
+            }
+          ],
+          sampleDraft: "When two sides and the included angle are known, apply Area = 1/2 × a × b × sin(theta), substitute carefully, and state square units. Use Heron's formula with the semi-perimeter when all three sides are known.",
+          tipEn: "State the formula first, substitute cleanly, and include square units."
+        }
+      ],
+      "Biology": [
+        {
+          title: "Functions of the Mammalian Kidney",
+          examInfo: "Theory • 15 Marks",
+          topic: "Excretion & Homeostasis",
+          prompt: "Describe three (3) functions of the kidney in maintaining homeostasis in mammals.",
+          guide: "Highlight urea excretion, osmoregulation (water balance), and salt/ion regulation.",
+          maxMarks: 15,
+          points: [
+            {
+              label: "Removal of nitrogenous waste (urea) in urine",
+              keywords: ["urea", "excretion", "waste", "urine", "blood"],
+              marks: 5
+            },
+            {
+              label: "Osmoregulation / controlling water balance",
+              keywords: ["water", "osmoregulation", "osmotic", "reabsorption"],
+              marks: 5
+            },
+            {
+              label: "Regulation of mineral salts / ions / blood pH",
+              keywords: ["salt", "ions", "sodium", "balance", "ph"],
+              marks: 5
+            }
+          ],
+          sampleDraft: "The kidney excretes nitrogenous waste such as urea from the blood, regulates body water levels through osmoregulation, and balances mineral salts and ions to maintain a stable internal environment.",
+          tipEn: "Use accurate biological terms such as 'urea' and 'osmoregulation'."
+        }
+      ],
+      "Chemistry": [
+        {
+          title: "Rates of Reaction & Collision Theory",
+          examInfo: "Theory • 15 Marks",
+          topic: "Chemical Kinetics",
+          prompt: "List three (3) factors affecting rate of chemical reaction and explain how temperature increases reaction rate using collision theory.",
+          guide: "Mention factors (temperature, concentration, catalyst, surface area) and link heat to kinetic/activation energy.",
+          maxMarks: 15,
+          points: [
+            {
+              label: "Valid rate factors listed",
+              keywords: ["temperature", "concentration", "catalyst", "surface area", "pressure"],
+              marks: 5
+            },
+            {
+              label: "Higher kinetic energy & more frequent collisions",
+              keywords: ["kinetic energy", "collision", "frequency", "collide"],
+              marks: 5
+            },
+            {
+              label: "Activation energy & effective collisions",
+              keywords: ["activation energy", "effective", "energy"],
+              marks: 5
+            }
+          ],
+          sampleDraft: "Factors affecting reaction rate include temperature, concentration, surface area, and catalysts. Raising temperature increases particle kinetic energy so particles collide more frequently and with energy above the activation energy, causing more effective collisions.",
+          tipEn: "Link temperature increases to both collision frequency and activation energy."
+        }
+      ],
+      "Physics": [
+        {
+          title: "Conservation of Linear Momentum",
+          examInfo: "Theory • 15 Marks",
+          topic: "Dynamics & Momentum",
+          prompt: "State the principle of conservation of linear momentum and give one practical example.",
+          guide: "Specify a closed/isolated system with no external force, and explain momentum balance.",
+          maxMarks: 15,
+          points: [
+            {
+              label: "Isolated/closed system with no external net force",
+              keywords: ["isolated", "closed", "external force", "momentum", "conserved"],
+              marks: 6
+            },
+            {
+              label: "Total momentum before equals total momentum after",
+              keywords: ["before", "after", "equal", "total"],
+              marks: 4
+            },
+            {
+              label: "Practical example explained (recoil, rocket, collision)",
+              keywords: ["recoil", "rocket", "collision", "opposite"],
+              marks: 5
+            }
+          ],
+          sampleDraft: "Conservation of linear momentum states that in a closed system with no external forces acting, total momentum before collision equals total momentum after—for example, in gun recoil or rocket propulsion where exhaust gases move one way and the rocket moves opposite.",
+          tipEn: "Include the condition of no external net force on an isolated system."
+        }
+      ],
+      "Economics": [
+        {
+          title: "Price vs. Income Elasticity of Demand",
+          examInfo: "Theory • 15 Marks",
+          topic: "Elasticity of Demand",
+          prompt: "Differentiate between price elasticity of demand and income elasticity of demand, giving one determinant of each.",
+          guide: "Contrast response to commodity price vs. consumer income and state a valid factor for each.",
+          maxMarks: 15,
+          points: [
+            {
+              label: "Price elasticity (response to own price change)",
+              keywords: ["price elasticity", "price", "quantity demanded"],
+              marks: 6
+            },
+            {
+              label: "Income elasticity (response to consumer income change)",
+              keywords: ["income elasticity", "income", "normal", "inferior"],
+              marks: 5
+            },
+            {
+              label: "Valid factors (substitutes, necessities/luxuries)",
+              keywords: ["substitutes", "necessity", "luxuries", "proportion"],
+              marks: 4
+            }
+          ],
+          sampleDraft: "Price elasticity of demand measures how quantity demanded responds to a change in the commodity's own price, influenced by availability of substitutes. Income elasticity of demand measures responsiveness to changes in consumer income, affected by whether the good is a necessity or luxury.",
+          tipEn: "Contrast responsiveness to own price directly against responsiveness to consumer income."
+        }
+      ],
+      "Government": [
+        {
+          title: "Principles of the Rule of Law",
+          examInfo: "Theory • 15 Marks",
+          topic: "Rule of Law",
+          prompt: "State three (3) principles of the Rule of Law and explain how each promotes fairness in society.",
+          guide: "Cover supremacy of law, equality before the law, and fundamental human rights.",
+          maxMarks: 15,
+          points: [
+            {
+              label: "Supremacy of the law",
+              keywords: ["supremacy", "supreme", "above the law", "arbitrary"],
+              marks: 5
+            },
+            {
+              label: "Equality before the law",
+              keywords: ["equality", "equal", "status", "impartial"],
+              marks: 5
+            },
+            {
+              label: "Fundamental human rights & fair hearing",
+              keywords: ["human rights", "fundamental", "fair hearing", "court", "liberty"],
+              marks: 5
+            }
+          ],
+          sampleDraft: "Key principles of the rule of law include supremacy of the law so authority is not exercised arbitrarily, equality before the law for all persons, and protection of fundamental human rights through fair hearing in courts.",
+          tipEn: "Explain each principle briefly rather than listing bare headings."
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 5. POST-UTME PRACTICE QUESTIONS & ANSWERS BANK (ALL 9 SUBJECTS)
+    // =========================================================================
+    const POSTUTME_QA_BANK = {
+      "English Language / Use of English": [
+        {
+          id: "p-eng-1",
+          schoolStyle: "UNILAG / UI / OAU Style",
+          question: "Select the option that best completes the sentence: 'Scarcely had the lecturer entered the hall _____ the students kept quiet.'",
+          options: ["than", "when", "so", "until"],
+          correct: 1,
+          answerText: "B — when",
+          en: "'Scarcely... when' (like 'hardly... when') is the standard correlative pair, whereas 'no sooner' pairs with 'than'."
+        },
+        {
+          id: "p-eng-2",
+          schoolStyle: "General Federal / State P-UTME",
+          question: "In the phrase 'a pyrrhic victory', what kind of victory is being described?",
+          options: [
+            "An easy and effortless win",
+            "A victory won at such a heavy cost that it feels like defeat",
+            "A tie in a sports match",
+            "A win decided by luck"
+          ],
+          correct: 1,
+          answerText: "B — A victory won at such a heavy cost that it feels like defeat",
+          en: "A Pyrrhic victory is won at so high a cost in loss or damage that it resembles defeat."
+        }
+      ],
+      "General Mathematics": [
+        {
+          id: "p-math-1",
+          schoolStyle: "UNILAG / UI / OAU Style",
+          question: "If log₁₀(x) = 3, what is the value of x?",
+          options: ["30", "100", "1000", "3000"],
+          correct: 2,
+          answerText: "C — 1000",
+          en: "By definition, log₁₀(x) = 3 means x = 10³ = 1000."
+        },
+        {
+          id: "p-math-2",
+          schoolStyle: "General Federal / State P-UTME",
+          question: "A fair die is tossed once. What is the probability of obtaining an even number?",
+          options: ["1/6", "1/3", "1/2", "2/3"],
+          correct: 2,
+          answerText: "C — 1/2",
+          en: "There are 3 even numbers {2, 4, 6} out of 6 equally likely outcomes, giving 3/6 = 1/2."
+        }
+      ],
+      "Biology": [
+        {
+          id: "p-bio-1",
+          schoolStyle: "UNILAG / UI / OAU Style",
+          question: "Which blood group is traditionally referred to as the universal donor for red blood cells?",
+          options: ["Group A", "Group B", "Group AB", "Group O negative"],
+          correct: 3,
+          answerText: "D — Group O negative",
+          en: "Group O negative red blood cells lack A, B, and Rh(D) antigens, making them suitable for emergency red-cell transfusion."
+        },
+        {
+          id: "p-bio-2",
+          schoolStyle: "General Federal / State P-UTME",
+          question: "Transpiration pull in tall trees is mainly driven by:",
+          options: [
+            "Evaporation of water from leaf surfaces",
+            "Active pumping by the root hair",
+            "Contraction of phloem vessels",
+            "Respiration in seeds"
+          ],
+          correct: 0,
+          answerText: "A — Evaporation of water from leaf surfaces",
+          en: "Evaporation of water through leaf stomata creates tension that pulls water upward through the xylem."
+        }
+      ],
+      "Chemistry": [
+        {
+          id: "p-chem-1",
+          schoolStyle: "UNILAG / UI / OAU Style",
+          question: "Which bond type involves the sharing of electron pairs between atoms?",
+          options: ["Ionic (electrovalent) bond", "Covalent bond", "Metallic bond", "Hydrogen bond"],
+          correct: 1,
+          answerText: "B — Covalent bond",
+          en: "Covalent bonds form when atoms share pairs of valence electrons."
+        },
+        {
+          id: "p-chem-2",
+          schoolStyle: "General Federal / State P-UTME",
+          question: "A solution with pH 2 is:",
+          options: ["Strongly acidic", "Weakly acidic", "Neutral", "Strongly alkaline"],
+          correct: 0,
+          answerText: "A — Strongly acidic",
+          en: "Low pH values around 1–3 indicate strong acidity, 7 is neutral, and values above 7 are basic."
+        }
+      ],
+      "Physics": [
+        {
+          id: "p-phy-1",
+          schoolStyle: "UNILAG / UI / OAU Style",
+          question: "When a body is projected vertically upward, at its maximum height its:",
+          options: [
+            "Velocity is zero while acceleration due to gravity still acts downward",
+            "Both velocity and acceleration are zero",
+            "Velocity is maximum and acceleration is zero",
+            "Mass becomes zero"
+          ],
+          correct: 0,
+          answerText: "A — Velocity is zero while acceleration due to gravity still acts downward",
+          en: "At maximum height, vertical velocity momentarily becomes zero, while gravitational acceleration continues to act downward."
+        },
+        {
+          id: "p-phy-2",
+          schoolStyle: "General Federal / State P-UTME",
+          question: "Three identical 6 Ω resistors connected in parallel have an equivalent resistance of:",
+          options: ["18 Ω", "6 Ω", "2 Ω", "0.5 Ω"],
+          correct: 2,
+          answerText: "C — 2 Ω",
+          en: "For n identical resistors R in parallel, R_eq = R / n = 6 / 3 = 2 Ω."
+        }
+      ],
+      "Economics": [
+        {
+          id: "p-econ-1",
+          schoolStyle: "UNILAG / UI / OAU Style",
+          question: "If a 10% fall in price leads to a 25% rise in quantity demanded, price elasticity of demand is:",
+          options: ["0.4", "2.5", "15.0", "1.0"],
+          correct: 1,
+          answerText: "B — 2.5",
+          en: "Price elasticity of demand = % change in quantity demanded / % change in price = 25% / 10% = 2.5."
+        },
+        {
+          id: "p-econ-2",
+          schoolStyle: "General Federal / State P-UTME",
+          question: "Which of the following is a primary function of money?",
+          options: ["Medium of exchange", "Factor of production", "Tax collection", "Price control"],
+          correct: 0,
+          answerText: "A — Medium of exchange",
+          en: "Acting as a medium of exchange is a primary function of money."
+        }
+      ],
+      "Government": [
+        {
+          id: "p-gov-1",
+          schoolStyle: "UNILAG / UI / OAU Style",
+          question: "Checks and balances in a democracy exist primarily to:",
+          options: [
+            "Enable each arm of government to restrain abuse by other arms",
+            "Eliminate political parties",
+            "Give the executive absolute power",
+            "Prevent judicial review"
+          ],
+          correct: 0,
+          answerText: "A — Enable each arm of government to restrain abuse by other arms",
+          en: "Checks and balances prevent concentration or abuse of power across the executive, legislature, and judiciary."
+        },
+        {
+          id: "p-gov-2",
+          schoolStyle: "General Federal / State P-UTME",
+          question: "A system in which power is constitutionally shared between a central government and federating units is:",
+          options: ["Unitary system", "Federal system", "Confederation", "Totalitarianism"],
+          correct: 1,
+          answerText: "B — Federal system",
+          en: "Federalism divides constitutional authority between a central government and component units."
+        }
+      ],
+      "Financial Accounting": [
+        {
+          id: "p-acc-1",
+          schoolStyle: "UNILAG / UI / OAU Style",
+          question: "Gross profit is calculated as:",
+          options: [
+            "Net Sales minus Cost of Goods Sold",
+            "Capital minus Drawings",
+            "Total Assets minus Current Liabilities",
+            "Cash Receipts minus Cash Payments"
+          ],
+          correct: 0,
+          answerText: "A — Net Sales minus Cost of Goods Sold",
+          en: "Gross Profit = Net Sales minus Cost of Goods Sold before deducting operating expenses."
+        },
+        {
+          id: "p-acc-2",
+          schoolStyle: "General Federal / State P-UTME",
+          question: "Drawings by the owner of a sole proprietorship for personal use are:",
+          options: [
+            "Deducted from capital",
+            "Added to gross profit",
+            "Recorded as a non-current asset",
+            "Credited to sales"
+          ],
+          correct: 0,
+          answerText: "A — Deducted from capital",
+          en: "Owner drawings reduce capital in the business."
+        }
+      ],
+      "Literature-in-English": [
+        {
+          id: "p-lit-1",
+          schoolStyle: "UNILAG / UI / OAU Style",
+          question: "Irony in which a speaker says the opposite of what they genuinely mean—often for humour or criticism—is:",
+          options: ["Verbal irony", "Setting", "Allusion", "Ballad"],
+          correct: 0,
+          answerText: "A — Verbal irony",
+          en: "Verbal irony occurs when a speaker states something opposite to their true meaning."
+        },
+        {
+          id: "p-lit-2",
+          schoolStyle: "General Federal / State P-UTME",
+          question: "The time, place, and social environment in which a story or play unfolds is its:",
+          options: ["Plot", "Setting", "Stanza", "Rhyme"],
+          correct: 1,
+          answerText: "B — Setting",
+          en: "Setting defines the time, place, and social environment of a literary work."
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 5B. COMMON QUESTIONS & REVISION NOTES PER EXAM MODE
+    // =========================================================================
+    const COMMON_NOTES_BY_MODE = {
+      jamb: {
+        title: "JAMB UTME Common Patterns & Revision Notes",
+        items: [
+          "Time budgeting: 120 minutes across 180 questions averages ~40 seconds per question; flag tough calculations and return rather than getting stuck.",
+          "Use of English (60 questions): Watch concord rules ('neither... nor', 'along with'), correlative pairs ('no sooner... than', 'scarcely... when'), and contextual meaning.",
+          "Quantitative & science drills: Memorize core formulas and units first so you can solve standard problems quickly under timed conditions."
+        ]
+      },
+      waec: {
+        title: "WAEC & NECO Common Questions & Revision Notes",
+        items: [
+          "WAEC vs. NECO: About 90–95% of core syllabus content overlaps, but WAEC uses a West African regional scope while NECO is tailored to Nigeria's curriculum.",
+          "Theory marking points: Examiners award marks for specific keywords, definitions, steps, and units—not vague generalizations.",
+          "Subject traps: Always state SI/square units in Maths and Physics, name exact accounting errors/ledgers, and support Literature claims with text evidence."
+        ]
+      },
+      postutme: {
+        title: "Post-UTME Common Patterns & Revision Notes",
+        items: [
+          "Speed and accuracy: Screening tests often enforce tight time limits per question, making quick elimination of wrong options essential.",
+          "Aggregate awareness: Know how your target university weights UTME, Post-UTME screening, and O'Level grades before setting your target score.",
+          "O'Level credit check: Verify required credit passes (typically 5 credits including English and Mathematics) for your intended course."
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 6. AGGREGATE CALCULATOR CONSTANTS & BENCHMARKS
+    // =========================================================================
+    const OLEVEL_GRADES = {
+      A1: { points: 4.0, credit: true },
+      B2: { points: 3.6, credit: true },
+      B3: { points: 3.2, credit: true },
+      C4: { points: 2.8, credit: true },
+      C5: { points: 2.4, credit: true },
+      C6: { points: 2.0, credit: true },
+      D7: { points: 1.0, credit: false },
+      E8: { points: 0.5, credit: false },
+      F9: { points: 0.0, credit: false }
+    };
+
+    const COURSE_CUTOFF_GUIDE = {
+      "Medicine & Surgery": { strong: 75, fair: 65, note: "High competition across top federal & state universities." },
+      "Computer Science": { strong: 68, fair: 58, note: "Strong demand; Maths, Physics & screening score are key." },
+      "Law": { strong: 70, fair: 60, note: "Competitive arts benchmark; English & Literature/Govt matter." },
+      "Accounting": { strong: 64, fair: 54, note: "Steady competition; Maths & Economics/Accounting credits count." },
+      "Economics": { strong: 62, fair: 52, note: "Moderate-to-competitive depending on school." },
+      "Mass Communication": { strong: 65, fair: 55, note: "Competitive in major universities; strong English helps." }
+    };
+
+    // =========================================================================
+    // 7. APP STATE
+    // =========================================================================
+    const appState = {
+      selectedSubject: "English Language / Use of English",
+      examBoard: "WAEC", // 'WAEC' | 'NECO'
+      examMode: "jamb", // 'jamb' | 'waec' | 'postutme'
+      waecSubtab: "obj", // 'obj' | 'theory'
+      putmeSubtab: "qa", // 'qa' | 'agg'
+      isInstalled: false,
+
+      // JAMB CBT state (120-minute real UTME clock)
+      jambScope: "single", // 'single' | 'utme4'
+      jambQuestions: [],
+      jambIndex: 0,
+      jambAnswers: {},
+      jambSubmitted: false,
+      jambSeconds: 120 * 60,
+
+      // WAEC/NECO Objective state (20-minute timed drill)
+      waecObjQuestions: [],
+      waecObjIndex: 0,
+      waecObjAnswers: {},
+      waecObjSubmitted: false,
+      waecObjSeconds: 20 * 60,
+
+      // WAEC/NECO Theory state (35-minute timed theory block)
+      theorySubject: "Financial Accounting",
+      theoryQuestionIndex: 0,
+      waecTheorySeconds: 35 * 60,
+
+      // Post-UTME Q&A state (30-minute timed screening block)
+      putmeSchoolFilter: "ALL",
+      putmeAnswers: {},
+      putmeRevealed: {},
+      putmeSeconds: 30 * 60,
+
+      // Aggregate Calculator state
+      olevelSelected: ["A1", "B2", "B3", "C4", "C6"]
+    };
+
+    // =========================================================================
+    // 8. INITIALIZATION
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      renderSubjectFilterBar();
+      renderCommonNotes();
+      setExamBoard("WAEC");
+      initJambSession(true);
+      initWaecObjSession(true);
+      populateTheorySelectors();
+      loadTheoryPrompt(false);
+      renderPutmeQaList();
+      renderOlevelSelectors();
+      onAggregateFormulaChange();
+      startAllExamTimers();
+      renderAllTimers();
+    });
+
+    // =========================================================================
+    // 9. SUBJECT FILTER, EXAM BOARD, COMMON NOTES, MAIN TABS & SUB-TABS
+    // =========================================================================
+    function renderSubjectFilterBar() {
+      const bar = document.getElementById("subject-filter-bar");
+      const pill = document.getElementById("active-subject-pill");
+      pill.textContent = appState.selectedSubject;
+
+      bar.innerHTML = SUBJECTS_PHASE_1.map((subj) => {
+        const active = subj.label === appState.selectedSubject;
+        const cls = active
+          ? "bg-brand-700 text-white border-brand-700 shadow-2xs"
+          : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200/80";
+        return `
+          <button
+            type="button"
+            onclick="selectSubject('${subj.label.replace(/'/g, "\\'")}')"
+            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${cls}"
+          >
+            ${subj.short}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectSubject(subjectLabel) {
+      appState.selectedSubject = subjectLabel;
+      renderSubjectFilterBar();
+
+      // Update JAMB CBT if in single-subject mode or jump to subject in 4-subject mix
+      if (appState.jambScope === "single") {
+        initJambSession(false);
+      } else {
+        const foundIdx = appState.jambQuestions.findIndex((q) => q._subject === subjectLabel);
+        if (foundIdx !== -1) {
+          appState.jambIndex = foundIdx;
+          renderJambView();
+        }
+      }
+
+      // Update WAEC/NECO Objective questions for selected subject
+      initWaecObjSession();
+
+      // Update Theory Grader subject if available in THEORY_BANK
+      if (THEORY_BANK[subjectLabel]) {
+        appState.theorySubject = subjectLabel;
+        appState.theoryQuestionIndex = 0;
+        const tSubjSelect = document.getElementById("theory-subject-select");
+        if (tSubjSelect) tSubjSelect.value = subjectLabel;
+        populateTheoryQuestionDropdown();
+        loadTheoryPrompt(false);
+      }
+
+      // Update Post-UTME Q&A list for selected subject
+      renderPutmeQaList();
+    }
+
+    function setExamBoard(board) {
+      appState.examBoard = board;
+      const waecBtn = document.getElementById("board-waec-btn");
+      const necoBtn = document.getElementById("board-neco-btn");
+      const diffNote = document.getElementById("board-diff-note");
+      const objBoardLabel = document.getElementById("waec-obj-board-label");
+      const theoryBoardPill = document.getElementById("theory-board-pill");
+
+      if (board === "WAEC") {
+        waecBtn.className = "px-3 py-1 rounded-[10px] text-xs font-bold transition cursor-pointer bg-brand-700 text-white shadow-2xs";
+        necoBtn.className = "px-3 py-1 rounded-[10px] text-xs font-bold transition cursor-pointer text-slate-700 hover:text-slate-900";
+        diffNote.textContent = "WAEC: Regional West African syllabus & structured marking schemes.";
+        if (objBoardLabel) objBoardLabel.textContent = "WAEC Objective (CBT)";
+        if (theoryBoardPill) theoryBoardPill.textContent = "WAEC • Marking-Scheme Feedback";
+      } else {
+        necoBtn.className = "px-3 py-1 rounded-[10px] text-xs font-bold transition cursor-pointer bg-brand-700 text-white shadow-2xs";
+        waecBtn.className = "px-3 py-1 rounded-[10px] text-xs font-bold transition cursor-pointer text-slate-700 hover:text-slate-900";
+        diffNote.textContent = "NECO: National Nigerian curriculum & exam format focus.";
+        if (objBoardLabel) objBoardLabel.textContent = "NECO Objective (CBT)";
+        if (theoryBoardPill) theoryBoardPill.textContent = "NECO • Marking-Scheme Feedback";
+      }
+
+      if (appState.examMode === "waec" && appState.waecSubtab === "obj" && appState.waecObjSubmitted) {
+        renderWaecObjResults();
+      }
+    }
+
+    function toggleCommonPanel(mode) {
+      const panel = document.getElementById(`common-panel-${mode}`);
+      if (panel) {
+        panel.classList.toggle("hidden");
+      }
+    }
+
+    function renderCommonNotes() {
+      ["jamb", "waec", "postutme"].forEach((mode) => {
+        const data = COMMON_NOTES_BY_MODE[mode];
+        const titleEl = document.getElementById(`${mode}-common-title`);
+        const listEl = document.getElementById(`${mode}-common-list`);
+        if (titleEl && data) titleEl.textContent = data.title;
+        if (listEl && data) {
+          listEl.innerHTML = data.items.map((txt) => `<li>${txt}</li>`).join("");
+        }
+      });
+    }
+
+    function switchExamMode(mode) {
+      appState.examMode = mode;
+
+      const tabs = {
+        jamb: document.getElementById("tab-jamb"),
+        waec: document.getElementById("tab-waec"),
+        postutme: document.getElementById("tab-postutme")
+      };
+      const views = {
+        jamb: document.getElementById("view-jamb"),
+        waec: document.getElementById("view-waec"),
+        postutme: document.getElementById("view-postutme")
+      };
+
+      Object.keys(tabs).forEach((key) => {
+        const active = key === mode;
+        tabs[key].className = active
+          ? "py-2 px-2 rounded-xl text-xs font-bold text-center transition cursor-pointer flex flex-col items-center justify-center leading-tight bg-white text-brand-800 shadow-sm"
+          : "py-2 px-2 rounded-xl text-xs font-bold text-center transition cursor-pointer flex flex-col items-center justify-center leading-tight text-slate-600 hover:text-slate-900";
+        views[key].classList.toggle("hidden", !active);
+      });
+
+      if (mode === "postutme" && appState.putmeSubtab === "agg") {
+        computeAggregateScore();
+      }
+    }
+
+    function switchWaecSubtab(subtab) {
+      appState.waecSubtab = subtab;
+      const objBtn = document.getElementById("waec-subtab-obj");
+      const theoryBtn = document.getElementById("waec-subtab-theory");
+      const objPanel = document.getElementById("waec-panel-obj");
+      const theoryPanel = document.getElementById("waec-panel-theory");
+
+      if (subtab === "obj") {
+        objBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer bg-brand-700 text-white shadow-2xs";
+        theoryBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-slate-700 hover:text-slate-900";
+        objPanel.classList.remove("hidden");
+        theoryPanel.classList.add("hidden");
+      } else {
+        theoryBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer bg-brand-700 text-white shadow-2xs";
+        objBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-slate-700 hover:text-slate-900";
+        theoryPanel.classList.remove("hidden");
+        objPanel.classList.add("hidden");
+      }
+    }
+
+    function switchPutmeSubtab(subtab) {
+      appState.putmeSubtab = subtab;
+      const qaBtn = document.getElementById("putme-subtab-qa");
+      const aggBtn = document.getElementById("putme-subtab-agg");
+      const qaPanel = document.getElementById("putme-panel-qa");
+      const aggPanel = document.getElementById("putme-panel-agg");
+
+      if (subtab === "qa") {
+        qaBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer bg-brand-700 text-white shadow-2xs";
+        aggBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-slate-700 hover:text-slate-900";
+        qaPanel.classList.remove("hidden");
+        aggPanel.classList.add("hidden");
+      } else {
+        aggBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer bg-brand-700 text-white shadow-2xs";
+        qaBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-slate-700 hover:text-slate-900";
+        aggPanel.classList.remove("hidden");
+        qaPanel.classList.add("hidden");
+        computeAggregateScore();
+      }
+    }
+
+    // Install Modal & Toast
+    function openInstallModal() {
+      document.getElementById("install-modal").classList.remove("hidden");
+    }
+
+    function closeInstallModal() {
+      document.getElementById("install-modal").classList.add("hidden");
+    }
+
+    function handleInstallBackdropClick(e) {
+      if (e.target.id === "install-modal") closeInstallModal();
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function confirmInstallPrompt() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice.outcome !== "accepted") {
+          closeInstallModal();
+          return;
+        }
+      }
+      appState.isInstalled = true;
+      document.getElementById("install-btn-label").textContent = "Pinned";
+      closeInstallModal();
+      showToast("MyTutorial pinned to Home Screen!");
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => box.classList.add("hidden"), 2400);
+    }
+
+    // =========================================================================
+    // 10. MODE 1: JAMB CBT PRACTICE & REAL-TIME TIMERS ACROSS ALL 3 MODES
+    // =========================================================================
+    function formatClock(totalSecs) {
+      const safe = Math.max(0, Math.floor(totalSecs));
+      const m = Math.floor(safe / 60);
+      const s = safe % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function renderAllTimers() {
+      const jambEl = document.getElementById("jamb-timer-display");
+      const waecObjEl = document.getElementById("waec-obj-timer-display");
+      const waecTheoryEl = document.getElementById("waec-theory-timer-display");
+      const putmeEl = document.getElementById("putme-timer-display");
+
+      if (jambEl) jambEl.textContent = formatClock(appState.jambSeconds);
+      if (waecObjEl) waecObjEl.textContent = formatClock(appState.waecObjSeconds);
+      if (waecTheoryEl) waecTheoryEl.textContent = formatClock(appState.waecTheorySeconds);
+      if (putmeEl) putmeEl.textContent = formatClock(appState.putmeSeconds);
+
+      updateJambPaceIndicator();
+    }
+
+    function updateJambPaceIndicator() {
+      const paceEl = document.getElementById("jamb-pace-indicator");
+      if (!paceEl) return;
+      const elapsed = Math.max(0, 120 * 60 - appState.jambSeconds);
+      const answered = Object.keys(appState.jambAnswers).length;
+      if (answered === 0) {
+        paceEl.textContent = "Target pace: ~40s/question (120 min / 180 Qs)";
+        return;
+      }
+      const avgSec = Math.round(elapsed / answered);
+      const status = avgSec > 45 ? "Slow down slightly" : "On pace";
+      paceEl.textContent = `Avg pace: ~${avgSec}s/answered Q (${status} vs ~40s target)`;
+    }
+
+    function startAllExamTimers() {
+      if (window._myTutorialTimerInterval) {
+        clearInterval(window._myTutorialTimerInterval);
+      }
+      window._myTutorialTimerInterval = setInterval(() => {
+        let changed = false;
+
+        if (!appState.jambSubmitted && appState.jambSeconds > 0) {
+          appState.jambSeconds -= 1;
+          changed = true;
+          if (appState.jambSeconds === 0) {
+            submitJambSession();
+            showToast("JAMB 120-minute timer completed.");
+          }
+        }
+
+        if (!appState.waecObjSubmitted && appState.waecObjSeconds > 0) {
+          appState.waecObjSeconds -= 1;
+          changed = true;
+          if (appState.waecObjSeconds === 0) {
+            submitWaecObjSession();
+            showToast("WAEC/NECO Objective timer completed.");
+          }
+        }
+
+        if (appState.waecTheorySeconds > 0) {
+          appState.waecTheorySeconds -= 1;
+          changed = true;
+        }
+
+        if (appState.putmeSeconds > 0) {
+          appState.putmeSeconds -= 1;
+          changed = true;
+        }
+
+        if (changed) {
+          renderAllTimers();
+        }
+      }, 1000);
+    }
+
+    function setJambScope(scope) {
+      appState.jambScope = scope;
+      const singleBtn = document.getElementById("jamb-scope-single");
+      const utme4Btn = document.getElementById("jamb-scope-utme4");
+
+      if (scope === "single") {
+        singleBtn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-slate-900 shadow-2xs";
+        utme4Btn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900";
+      } else {
+        utme4Btn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-slate-900 shadow-2xs";
+        singleBtn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900";
+      }
+      initJambSession(true);
+    }
+
+    function isRealQuestion(q) {
+      return !q._missingOptions && q.options?.[0] !== "Option A";
+    }
+
+    function shuffleList(list) {
+      const a = [...list];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildJambQuestionList() {
+      const ENGLISH = "English Language / Use of English";
+      const realFor = (lbl) => (JAMB_QUESTIONS[lbl] || []).filter(isRealQuestion);
+
+      if (appState.jambScope === "single") {
+        return shuffleList(realFor(appState.selectedSubject))
+          .slice(0, 40)
+          .map((q) => ({ ...q, _subject: appState.selectedSubject }));
+      }
+
+      // Official-style UTME: English (60 Qs) + three other subjects (40 Qs each) = 180 Qs
+      const others = [appState.selectedSubject, ...SUBJECTS_PHASE_1.map((s) => s.label)]
+        .filter((lbl, i, arr) => lbl !== ENGLISH && arr.indexOf(lbl) === i)
+        .slice(0, 3);
+      const plan = [[ENGLISH, 60], ...others.map((lbl) => [lbl, 40])];
+
+      const out = [];
+      plan.forEach(([lbl, count]) => {
+        shuffleList(realFor(lbl)).slice(0, count).forEach((q) => out.push({ ...q, _subject: lbl }));
+      });
+      return out;
+    }
+
+    function initJambSession(resetTimer) {
+      appState.jambQuestions = buildJambQuestionList();
+      appState.jambIndex = 0;
+      appState.jambAnswers = {};
+      appState.jambSubmitted = false;
+      if (resetTimer) {
+        appState.jambSeconds = 120 * 60;
+      }
+
+      const paperTarget = appState.jambScope === "single" ? 40 : 180;
+      const paperCount = appState.jambQuestions.length;
+      const paperNote = paperCount < paperTarget
+        ? ` • Paper has ${paperCount} of ${paperTarget} questions. Tap Sync API Qs to add more.`
+        : "";
+      document.getElementById("jamb-subtitle").textContent =
+        (appState.jambScope === "single"
+          ? `120-minute UTME clock • ${appState.selectedSubject} drill.`
+          : "120-minute UTME clock • Use of English + 3 core subjects.") + paperNote;
+
+      document.getElementById("jamb-results-panel").classList.add("hidden");
+      document.getElementById("jamb-results-panel").innerHTML = "";
+      renderJambView();
+      renderAllTimers();
+    }
+
+    function resetJambSession() {
+      initJambSession(true);
+      showToast("JAMB CBT reset to 120:00");
+    }
+
+    function renderJambView() {
+      const total = appState.jambQuestions.length;
+      const answered = Object.keys(appState.jambAnswers).length;
+      document.getElementById("jamb-answered-count").textContent = answered;
+      document.getElementById("jamb-total-count").textContent = total;
+
+      const navGrid = document.getElementById("jamb-nav-grid");
+      navGrid.innerHTML = appState.jambQuestions.map((q, i) => {
+        const isCurrent = i === appState.jambIndex;
+        const isDone = appState.jambAnswers[q.id] !== undefined;
+        let cls = "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200";
+        if (isCurrent) {
+          cls = "bg-brand-700 text-white border-brand-700 ring-2 ring-brand-200";
+        } else if (isDone) {
+          cls = "bg-emerald-100 text-emerald-900 border-emerald-300";
+        }
+        return `
+          <button
+            type="button"
+            onclick="jumpJambQuestion(${i})"
+            class="h-8 rounded-lg text-xs font-bold border transition cursor-pointer ${cls}"
+          >
+            ${i + 1}
+          </button>
+        `;
+      }).join("");
+
+      const q = appState.jambQuestions[appState.jambIndex];
+      const card = document.getElementById("jamb-question-card");
+      if (!q) return;
+
+      const picked = appState.jambAnswers[q.id];
+      const letters = ["A", "B", "C", "D"];
+
+      card.innerHTML = `
+        <div class="flex items-center flex-wrap gap-1.5 mb-2">
+          <span class="px-2 py-0.5 rounded-md bg-brand-50 text-brand-800 border border-brand-200 text-[11px] font-bold">
+            ${q._subject}
+          </span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">
+            ${q.topic}
+          </span>
+        </div>
+
+        <p class="text-xs font-bold text-slate-400 uppercase mb-1">
+          Question ${appState.jambIndex + 1} of ${total}
+        </p>
+        <h3 class="text-sm font-bold text-slate-900 leading-snug mb-3">
+          ${q.question}
+        </h3>
+
+        <div class="space-y-2">
+          ${q.options.map((opt, idx) => {
+            const isPicked = picked === idx;
+            let rowCls = "border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-slate-800";
+            let badgeCls = "bg-white text-slate-700 border-slate-300";
+
+            if (appState.jambSubmitted) {
+              if (idx === q.correct) {
+                rowCls = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+                badgeCls = "bg-emerald-600 text-white border-emerald-600";
+              } else if (isPicked && idx !== q.correct) {
+                rowCls = "border-red-400 bg-red-50 text-red-900";
+                badgeCls = "bg-red-600 text-white border-red-600";
+              }
+            } else if (isPicked) {
+              rowCls = "border-brand-600 bg-brand-50 text-brand-950 font-semibold ring-1 ring-brand-600";
+              badgeCls = "bg-brand-700 text-white border-brand-700";
+            }
+
+            return `
+              <button
+                type="button"
+                onclick="pickJambOption('${q.id}', ${idx})"
+                class="w-full text-left p-3 rounded-xl border transition flex items-start gap-2.5 cursor-pointer ${rowCls}"
+              >
+                <span class="w-6 h-6 rounded-lg border text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}">
+                  ${letters[idx]}
+                </span>
+                <span class="text-xs sm:text-sm leading-snug">${opt}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="stepJambQuestion(-1)"
+            ${appState.jambIndex === 0 ? "disabled" : ""}
+            class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 cursor-pointer"
+          >
+            ← Prev
+          </button>
+          <button
+            type="button"
+            onclick="stepJambQuestion(1)"
+            ${appState.jambIndex === total - 1 ? "disabled" : ""}
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-700 hover:bg-brand-800 disabled:opacity-40 text-white cursor-pointer"
+          >
+            Next →
+          </button>
+        </div>
+      `;
+    }
+
+    function jumpJambQuestion(idx) {
+      appState.jambIndex = idx;
+      renderJambView();
+    }
+
+    function stepJambQuestion(delta) {
+      const next = appState.jambIndex + delta;
+      if (next >= 0 && next < appState.jambQuestions.length) {
+        appState.jambIndex = next;
+        renderJambView();
+      }
+    }
+
+    function pickJambOption(qId, optIdx) {
+      if (appState.jambSubmitted) return;
+      appState.jambAnswers[qId] = optIdx;
+      renderJambView();
+      updateJambPaceIndicator();
+    }
+
+    function submitJambSession() {
+      appState.jambSubmitted = true;
+      renderJambView();
+      renderJambResults();
+      const panel = document.getElementById("jamb-results-panel");
+      panel.classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderJambResults() {
+      const total = appState.jambQuestions.length;
+      let score = 0;
+      appState.jambQuestions.forEach((q) => {
+        if (appState.jambAnswers[q.id] === q.correct) score += 1;
+      });
+      const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+      const estUtme = Math.min(400, Math.round(140 + (pct / 100) * 220));
+      const letters = ["A", "B", "C", "D"];
+
+      const panel = document.getElementById("jamb-results-panel");
+      panel.innerHTML = `
+        <div class="bg-gradient-to-br from-brand-900 to-brand-800 text-white rounded-2xl p-4 shadow-sm animate-fade-up">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+                JAMB CBT Score Summary
+              </span>
+              <h3 class="text-lg font-extrabold mt-0.5">
+                ${score} / ${total} (${pct}%)
+              </h3>
+            </div>
+            <div class="bg-white/10 px-3 py-2 rounded-xl border border-white/15 text-right">
+              <div class="text-[10px] uppercase text-emerald-100">Est. UTME Pace</div>
+              <div class="text-sm font-extrabold text-amber-300">~${estUtme}/400</div>
+            </div>
+          </div>
+          <p class="text-xs text-emerald-50 mt-2">
+            Review each question explanation below to strengthen weak topics.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          ${appState.jambQuestions.map((q, idx) => {
+            const pick = appState.jambAnswers[q.id];
+            const ok = pick === q.correct;
+            return `
+              <div class="bg-white rounded-2xl border ${ok ? "border-emerald-200" : "border-amber-200"} p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-800">Q${idx + 1} • ${q._subject}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${ok ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}">
+                    ${ok ? "Correct" : "Incorrect"}
+                  </span>
+                </div>
+                <p class="text-xs font-semibold text-slate-900">${q.question}</p>
+                <div class="text-xs flex flex-wrap gap-3">
+                  <span>Your answer: <strong class="${ok ? "text-emerald-700" : "text-red-700"}">${pick !== undefined ? letters[pick] : "None"}</strong></span>
+                  <span class="font-semibold text-emerald-800">Correct: ${letters[q.correct]}</span>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-xs text-slate-700 leading-relaxed">
+                  <strong class="text-brand-800">Explanation:</strong> ${q.en}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. MODE 2(a): WAEC & NECO OBJECTIVE (CBT) PRACTICE
+    // =========================================================================
+    function initWaecObjSession(resetTimer) {
+      appState.waecObjQuestions = WAEC_OBJ_QUESTIONS[appState.selectedSubject] || [];
+      appState.waecObjIndex = 0;
+      appState.waecObjAnswers = {};
+      appState.waecObjSubmitted = false;
+      if (resetTimer) {
+        appState.waecObjSeconds = 20 * 60;
+      }
+      document.getElementById("waec-obj-subtitle").textContent =
+        `${appState.examBoard} Objective (CBT) practice for ${appState.selectedSubject}.`;
+      document.getElementById("waec-obj-results-panel").classList.add("hidden");
+      document.getElementById("waec-obj-results-panel").innerHTML = "";
+      renderWaecObjView();
+      renderAllTimers();
+    }
+
+    function resetWaecObjSession() {
+      initWaecObjSession(true);
+      showToast(`${appState.examBoard} OBJ reset to 20:00`);
+    }
+
+    function renderWaecObjView() {
+      const total = appState.waecObjQuestions.length;
+      const answered = Object.keys(appState.waecObjAnswers).length;
+      document.getElementById("waec-obj-answered-count").textContent = answered;
+      document.getElementById("waec-obj-total-count").textContent = total;
+
+      const navGrid = document.getElementById("waec-obj-nav-grid");
+      navGrid.innerHTML = appState.waecObjQuestions.map((q, i) => {
+        const isCurrent = i === appState.waecObjIndex;
+        const isDone = appState.waecObjAnswers[q.id] !== undefined;
+        let cls = "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200";
+        if (isCurrent) {
+          cls = "bg-brand-700 text-white border-brand-700 ring-2 ring-brand-200";
+        } else if (isDone) {
+          cls = "bg-emerald-100 text-emerald-900 border-emerald-300";
+        }
+        return `
+          <button
+            type="button"
+            onclick="jumpWaecObj(${i})"
+            class="h-8 rounded-lg text-xs font-bold border transition cursor-pointer ${cls}"
+          >
+            ${i + 1}
+          </button>
+        `;
+      }).join("");
+
+      const q = appState.waecObjQuestions[appState.waecObjIndex];
+      const card = document.getElementById("waec-obj-question-card");
+      if (!q) return;
+
+      const picked = appState.waecObjAnswers[q.id];
+      const letters = ["A", "B", "C", "D"];
+
+      card.innerHTML = `
+        <div class="flex items-center flex-wrap gap-1.5 mb-2">
+          <span class="px-2 py-0.5 rounded-md bg-brand-50 text-brand-800 border border-brand-200 text-[11px] font-bold">
+            ${appState.selectedSubject}
+          </span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">
+            ${q.topic}
+          </span>
+        </div>
+
+        <p class="text-xs font-bold text-slate-400 uppercase mb-1">
+          OBJ Question ${appState.waecObjIndex + 1} of ${total}
+        </p>
+        <h3 class="text-sm font-bold text-slate-900 leading-snug mb-3">
+          ${q.question}
+        </h3>
+
+        <div class="space-y-2">
+          ${q.options.map((opt, idx) => {
+            const isPicked = picked === idx;
+            let rowCls = "border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-slate-800";
+            let badgeCls = "bg-white text-slate-700 border-slate-300";
+
+            if (appState.waecObjSubmitted) {
+              if (idx === q.correct) {
+                rowCls = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+                badgeCls = "bg-emerald-600 text-white border-emerald-600";
+              } else if (isPicked && idx !== q.correct) {
+                rowCls = "border-red-400 bg-red-50 text-red-900";
+                badgeCls = "bg-red-600 text-white border-red-600";
+              }
+            } else if (isPicked) {
+              rowCls = "border-brand-600 bg-brand-50 text-brand-950 font-semibold ring-1 ring-brand-600";
+              badgeCls = "bg-brand-700 text-white border-brand-700";
+            }
+
+            return `
+              <button
+                type="button"
+                onclick="pickWaecObj('${q.id}', ${idx})"
+                class="w-full text-left p-3 rounded-xl border transition flex items-start gap-2.5 cursor-pointer ${rowCls}"
+              >
+                <span class="w-6 h-6 rounded-lg border text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}">
+                  ${letters[idx]}
+                </span>
+                <span class="text-xs sm:text-sm leading-snug">${opt}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="stepWaecObj(-1)"
+            ${appState.waecObjIndex === 0 ? "disabled" : ""}
+            class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 cursor-pointer"
+          >
+            ← Prev
+          </button>
+          <button
+            type="button"
+            onclick="stepWaecObj(1)"
+            ${appState.waecObjIndex === total - 1 ? "disabled" : ""}
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-700 hover:bg-brand-800 disabled:opacity-40 text-white cursor-pointer"
+          >
+            Next →
+          </button>
+        </div>
+      `;
+    }
+
+    function jumpWaecObj(idx) {
+      appState.waecObjIndex = idx;
+      renderWaecObjView();
+    }
+
+    function stepWaecObj(delta) {
+      const next = appState.waecObjIndex + delta;
+      if (next >= 0 && next < appState.waecObjQuestions.length) {
+        appState.waecObjIndex = next;
+        renderWaecObjView();
+      }
+    }
+
+    function pickWaecObj(qId, optIdx) {
+      if (appState.waecObjSubmitted) return;
+      appState.waecObjAnswers[qId] = optIdx;
+      renderWaecObjView();
+    }
+
+    function submitWaecObjSession() {
+      appState.waecObjSubmitted = true;
+      renderWaecObjView();
+      renderWaecObjResults();
+      const panel = document.getElementById("waec-obj-results-panel");
+      panel.classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderWaecObjResults() {
+      const total = appState.waecObjQuestions.length;
+      let correctCount = 0;
+      appState.waecObjQuestions.forEach((q) => {
+        if (appState.waecObjAnswers[q.id] === q.correct) correctCount += 1;
+      });
+      const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      const letters = ["A", "B", "C", "D"];
+
+      const panel = document.getElementById("waec-obj-results-panel");
+      panel.innerHTML = `
+        <div class="bg-brand-900 text-white rounded-2xl p-4 shadow-sm animate-fade-up">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+            ${appState.examBoard} Objective Score
+          </span>
+          <h3 class="text-lg font-extrabold mt-0.5">
+            ${correctCount} / ${total} (${pct}%) • ${appState.selectedSubject}
+          </h3>
+        </div>
+
+        <div class="space-y-2.5">
+          ${appState.waecObjQuestions.map((q, idx) => {
+            const pick = appState.waecObjAnswers[q.id];
+            const ok = pick === q.correct;
+            return `
+              <div class="bg-white rounded-2xl border ${ok ? "border-emerald-200" : "border-amber-200"} p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-800">${appState.examBoard} OBJ Q${idx + 1} • ${q.topic}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${ok ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}">
+                    ${ok ? "Correct" : "Review"}
+                  </span>
+                </div>
+                <p class="text-xs font-semibold text-slate-900">${q.question}</p>
+                <div class="text-xs flex gap-3">
+                  <span>Picked: <strong class="${ok ? "text-emerald-700" : "text-red-700"}">${pick !== undefined ? letters[pick] : "None"}</strong></span>
+                  <span class="font-semibold text-emerald-800">Answer: ${letters[q.correct]}</span>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-xs text-slate-700 leading-relaxed">
+                  <strong class="text-brand-800">Explanation:</strong> ${q.en}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. MODE 2(b): WAEC & NECO THEORY ANSWER GRADER
+    // =========================================================================
+    function populateTheorySelectors() {
+      const subjSelect = document.getElementById("theory-subject-select");
+      subjSelect.innerHTML = SUBJECTS_PHASE_1.map((s) =>
+        `<option value="${s.label}" ${s.label === appState.theorySubject ? "selected" : ""}>${s.label}</option>`
+      ).join("");
+      populateTheoryQuestionDropdown();
+    }
+
+    function populateTheoryQuestionDropdown() {
+      const qSelect = document.getElementById("theory-question-select");
+      const list = THEORY_BANK[appState.theorySubject] || [];
+      qSelect.innerHTML = list.map((item, idx) =>
+        `<option value="${idx}" ${idx === appState.theoryQuestionIndex ? "selected" : ""}>${item.title}</option>`
+      ).join("");
+    }
+
+    function onTheorySubjectChange(subjLabel) {
+      selectSubject(subjLabel);
+    }
+
+    function alignSubjectBar() {
+      const header = document.querySelector("header");
+      const bar = document.getElementById("subject-bar");
+      if (header && bar) bar.style.top = header.offsetHeight + "px";
+    }
+    window.addEventListener("resize", alignSubjectBar);
+    window.addEventListener("load", alignSubjectBar);
+
+    function keywordHit(text, kw) {
+      const escaped = kw.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`\\b${escaped}\\b`).test(text);
+    }
+
+    function onTheoryQuestionChange(idx) {
+      appState.theoryQuestionIndex = idx;
+      loadTheoryPrompt(true);
+    }
+
+    function loadTheoryPrompt(clearInput) {
+      const list = THEORY_BANK[appState.theorySubject] || [];
+      const item = list[appState.theoryQuestionIndex] || list[0];
+      if (!item) return;
+
+      document.getElementById("theory-exam-badge").textContent = item.examInfo;
+      document.getElementById("theory-topic-badge").textContent = item.topic;
+      document.getElementById("theory-prompt-text").textContent = item.prompt;
+      document.getElementById("theory-guide-text").textContent = `Guide: ${item.guide}`;
+
+      if (clearInput) {
+        document.getElementById("theory-answer-textarea").value = "";
+        document.getElementById("theory-grading-output").classList.add("hidden");
+        updateTheoryWordCounter();
+      }
+    }
+
+    function loadSampleStudentDraft() {
+      const list = THEORY_BANK[appState.theorySubject] || [];
+      const item = list[appState.theoryQuestionIndex] || list[0];
+      if (!item) return;
+      document.getElementById("theory-answer-textarea").value = item.sampleDraft;
+      updateTheoryWordCounter();
+      gradeTheoryResponse();
+    }
+
+    function clearTheoryResponse() {
+      document.getElementById("theory-answer-textarea").value = "";
+      document.getElementById("theory-grading-output").classList.add("hidden");
+      updateTheoryWordCounter();
+    }
+
+    function updateTheoryWordCounter() {
+      const txt = document.getElementById("theory-answer-textarea").value.trim();
+      const count = txt ? txt.split(/\s+/).length : 0;
+      document.getElementById("theory-word-counter").textContent = `${count} ${count === 1 ? "word" : "words"}`;
+    }
+
+    function gradeTheoryResponse() {
+      const text = document.getElementById("theory-answer-textarea").value.trim();
+      const list = THEORY_BANK[appState.theorySubject] || [];
+      const item = list[appState.theoryQuestionIndex] || list[0];
+      if (!item) return;
+
+      if (!text) {
+        showToast("Type an answer or click Load Sample Draft");
+        return;
+      }
+
+      const lower = text.toLowerCase();
+      const words = text.split(/\s+/).length;
+      let earned = 0;
+
+      const pointChecks = item.points.map((pt) => {
+        const hits = pt.keywords.filter((kw) => keywordHit(lower, kw));
+        const matched = hits.length >= 1;
+        let pts = 0;
+        if (hits.length >= 2 || (hits.length === 1 && words >= 16)) {
+          pts = pt.marks;
+        } else if (hits.length === 1) {
+          pts = Math.max(2, Math.round(pt.marks * 0.6));
+        }
+        earned += pts;
+        return { ...pt, matched, pts, hits };
+      });
+
+      if (words < 10) {
+        earned = Math.max(1, Math.round(earned * 0.6));
+      }
+      earned = Math.min(item.maxMarks, earned);
+
+      const pct = Math.round((earned / item.maxMarks) * 100);
+      const hitCount = pointChecks.filter((p) => p.matched).length;
+
+      const outCard = document.getElementById("theory-grading-output");
+      outCard.classList.remove("hidden");
+      outCard.innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">
+              ${appState.examBoard} Theory Grading Result
+            </span>
+            <h3 class="text-base font-extrabold text-slate-900 mt-0.5">
+              ${earned} / ${item.maxMarks} Marks (${pct}%)
+            </h3>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-brand-50 border border-brand-200 text-center">
+            <div class="text-xs font-extrabold text-brand-900">${hitCount}/${pointChecks.length}</div>
+            <div class="text-[10px] font-semibold text-brand-700">Key Points</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-700">Marking-Scheme Criteria</h4>
+          ${pointChecks.map((p) => `
+            <div class="p-2.5 rounded-xl border text-xs ${p.matched ? "bg-emerald-50/70 border-emerald-200" : "bg-amber-50/70 border-amber-200"}">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-bold text-slate-800">
+                  ${p.matched ? "✓" : "•"} ${p.label}
+                </span>
+                <span class="font-bold shrink-0 ${p.matched ? "text-emerald-800" : "text-slate-500"}">
+                  ${p.pts}/${p.marks}m
+                </span>
+              </div>
+              <p class="text-[11px] mt-1 ${p.matched ? "text-emerald-800" : "text-amber-900"}">
+                ${p.matched
+                  ? `Keywords matched: <em>${p.hits.join(", ")}</em>`
+                  : `Consider covering: <em>${p.keywords.slice(0, 3).join(", ")}</em>`}
+              </p>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="rounded-xl bg-brand-900 text-white p-3 text-xs leading-relaxed">
+          <div class="font-bold text-amber-300 mb-0.5">Examiner Tip:</div>
+          <p class="text-emerald-50">${item.tipEn}</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 13. MODE 3(a): POST-UTME PRACTICE QUESTIONS & ANSWERS
+    // =========================================================================
+    function onPutmeFilterChange() {
+      appState.putmeSchoolFilter = document.getElementById("putme-school-filter").value;
+      renderPutmeQaList();
+    }
+
+    function resetPutmeQaSession() {
+      appState.putmeAnswers = {};
+      appState.putmeRevealed = {};
+      appState.putmeSeconds = 30 * 60;
+      renderPutmeQaList();
+      renderAllTimers();
+      showToast("Post-UTME Q&A reset to 30:00");
+    }
+
+    function selectPutmeAnswer(qId, optIdx) {
+      appState.putmeAnswers[qId] = optIdx;
+      appState.putmeRevealed[qId] = true;
+      renderPutmeQaList();
+    }
+
+    function revealPutmeAnswer(qId) {
+      appState.putmeRevealed[qId] = true;
+      renderPutmeQaList();
+    }
+
+    function renderPutmeQaList() {
+      const container = document.getElementById("putme-qa-list");
+      const allForSubj = POSTUTME_QA_BANK[appState.selectedSubject] || [];
+      const filtered = appState.putmeSchoolFilter === "ALL"
+        ? allForSubj
+        : allForSubj.filter((item) => item.schoolStyle === appState.putmeSchoolFilter);
+
+      const listToShow = filtered.length > 0 ? filtered : allForSubj;
+      const letters = ["A", "B", "C", "D"];
+
+      if (listToShow.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-4 text-xs text-slate-500">No Post-UTME questions for this filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = listToShow.map((q, idx) => {
+        const picked = appState.putmeAnswers[q.id];
+        const revealed = !!appState.putmeRevealed[q.id];
+        const isRight = picked === q.correct;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-brand-50 text-brand-800 border border-brand-200 text-[11px] font-bold">
+                ${appState.selectedSubject} • Q${idx + 1}
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">
+                ${q.schoolStyle}
+              </span>
+            </div>
+
+            <h3 class="text-sm font-bold text-slate-900 leading-snug">
+              ${q.question}
+            </h3>
+
+            <div class="space-y-1.5">
+              ${q.options.map((opt, oIdx) => {
+                let cls = "border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-slate-800";
+                if (revealed) {
+                  if (oIdx === q.correct) {
+                    cls = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+                  } else if (picked === oIdx && oIdx !== q.correct) {
+                    cls = "border-red-400 bg-red-50 text-red-900";
+                  }
+                } else if (picked === oIdx) {
+                  cls = "border-brand-600 bg-brand-50 text-brand-950 font-semibold";
+                }
+
+                return `
+                  <button
+                    type="button"
+                    onclick="selectPutmeAnswer('${q.id}', ${oIdx})"
+                    class="w-full text-left p-2.5 rounded-xl border transition flex items-start gap-2 cursor-pointer ${cls}"
+                  >
+                    <span class="w-5 h-5 rounded-md bg-white border border-slate-300 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      ${letters[oIdx]}
+                    </span>
+                    <span class="text-xs leading-snug">${opt}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <button
+                type="button"
+                onclick="revealPutmeAnswer('${q.id}')"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 transition cursor-pointer"
+              >
+                ${revealed ? "Answer Revealed" : "Show Answer & Explanation"}
+              </button>
+
+              ${revealed && picked !== undefined
+                ? `<span class="text-xs font-bold ${isRight ? "text-emerald-700" : "text-red-700"}">
+                    ${isRight ? "✓ Correct" : "✗ Check Explanation"}
+                   </span>`
+                : ""}
+            </div>
+
+            ${revealed
+              ? `<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1 animate-fade-up">
+                   <div class="font-extrabold text-brand-900">Correct Answer: ${q.answerText}</div>
+                   <p class="text-slate-700 leading-relaxed">
+                     <strong class="text-brand-800">Explanation:</strong> ${q.en}
+                   </p>
+                 </div>`
+              : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 14. MODE 3(b): POST-UTME AGGREGATE SCORE CALCULATOR
+    // =========================================================================
+    function renderOlevelSelectors() {
+      const grid = document.getElementById("agg-olevel-grid");
+      const keys = Object.keys(OLEVEL_GRADES);
+
+      grid.innerHTML = appState.olevelSelected.map((grade, idx) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-1.5">
+          <label for="agg-sub-${idx}" class="block text-[10px] font-bold text-slate-500 text-center mb-1">
+            Sub ${idx + 1}
+          </label>
+          <select
+            id="agg-sub-${idx}"
+            onchange="onOlevelChange(${idx}, this.value)"
+            class="w-full rounded-lg border border-slate-300 bg-white px-1 py-1.5 text-xs font-bold text-slate-900 text-center focus:outline-none focus:ring-2 focus:ring-brand-600"
+          >
+            ${keys.map((k) => `<option value="${k}" ${k === grade ? "selected" : ""}>${k}</option>`).join("")}
+          </select>
+        </div>
+      `).join("");
+    }
+
+    function onOlevelChange(idx, val) {
+      appState.olevelSelected[idx] = val;
+      computeAggregateScore();
+    }
+
+    function onAggregateFormulaChange() {
+      const formula = document.getElementById("agg-formula-select").value;
+      const customBox = document.getElementById("agg-custom-box");
+      const note = document.getElementById("agg-formula-note");
+
+      customBox.classList.toggle("hidden", formula !== "custom_weights");
+
+      const notes = {
+        fifty_fifty: "Computes (UTME ÷ 8) + (Post-UTME ÷ 2) out of 100.",
+        unilag_style: "Computes (UTME ÷ 8) + Post-UTME scaled to 30 + 5 O'Level grades (max 20) = 100.",
+        oau_style: "Computes (UTME ÷ 8) + (Post-UTME ÷ 2.5, max 40) + O'Level scaled to 10 = 100.",
+        custom_weights: "Enter custom percentage weights for UTME, Post-UTME, and O'Level."
+      };
+      note.textContent = notes[formula] || "";
+      computeAggregateScore();
+    }
+
+    function computeAggregateScore() {
+      const formula = document.getElementById("agg-formula-select").value;
+      const course = document.getElementById("agg-course-select").value;
+
+      let utme = parseFloat(document.getElementById("agg-jamb-input").value);
+      let putme = parseFloat(document.getElementById("agg-putme-input").value);
+      if (isNaN(utme)) utme = 0;
+      if (isNaN(putme)) putme = 0;
+      utme = Math.max(0, Math.min(400, utme));
+      putme = Math.max(0, Math.min(100, putme));
+
+      let olevelPoints = 0;
+      let creditCount = 0;
+      appState.olevelSelected.forEach((g) => {
+        const info = OLEVEL_GRADES[g] || OLEVEL_GRADES.F9;
+        olevelPoints += info.points;
+        if (info.credit) creditCount += 1;
+      });
+      document.getElementById("agg-olevel-credits-label").textContent = `${creditCount}/5 Credits`;
+
+      let aggregate = 0;
+      let parts = [];
+
+      if (formula === "fifty_fifty") {
+        const jPart = utme / 8; // max 50
+        const pPart = putme / 2; // max 50
+        aggregate = jPart + pPart;
+        parts = [
+          { label: "UTME (÷8)", val: jPart.toFixed(1), max: "50" },
+          { label: "P-UTME (÷2)", val: pPart.toFixed(1), max: "50" },
+          { label: "O'Level", val: `${creditCount}/5`, max: "Credits" }
+        ];
+      } else if (formula === "unilag_style") {
+        const jPart = utme / 8; // max 50
+        const pPart = (putme / 100) * 30; // max 30
+        const oPart = olevelPoints; // max 20 (5 * 4.0)
+        aggregate = jPart + pPart + oPart;
+        parts = [
+          { label: "UTME (÷8)", val: jPart.toFixed(1), max: "50" },
+          { label: "P-UTME", val: pPart.toFixed(1), max: "30" },
+          { label: "O'Level Pts", val: oPart.toFixed(1), max: "20" }
+        ];
+      } else if (formula === "oau_style") {
+        const jPart = utme / 8; // max 50
+        const pPart = putme / 2.5; // max 40
+        const oPart = (olevelPoints / 20) * 10; // max 10
+        aggregate = jPart + pPart + oPart;
+        parts = [
+          { label: "UTME (÷8)", val: jPart.toFixed(1), max: "50" },
+          { label: "P-UTME (÷2.5)", val: pPart.toFixed(1), max: "40" },
+          { label: "O'Level", val: oPart.toFixed(1), max: "10" }
+        ];
+      } else {
+        const wJ = parseFloat(document.getElementById("agg-w-jamb").value) || 0;
+        const wP = parseFloat(document.getElementById("agg-w-putme").value) || 0;
+        const wO = parseFloat(document.getElementById("agg-w-olevel").value) || 0;
+        const sumW = wJ + wP + wO;
+        const sumBadge = document.getElementById("agg-custom-sum");
+        sumBadge.textContent = `Total: ${sumW}%`;
+        sumBadge.className = sumW === 100
+          ? "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300"
+          : "text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-900 border border-red-300";
+
+        const jPart = (utme / 400) * wJ;
+        const pPart = (putme / 100) * wP;
+        const oPart = (olevelPoints / 20) * wO;
+        aggregate = jPart + pPart + oPart;
+        parts = [
+          { label: `UTME (${wJ}%)`, val: jPart.toFixed(1), max: `${wJ}` },
+          { label: `P-UTME (${wP}%)`, val: pPart.toFixed(1), max: `${wP}` },
+          { label: `O'Level (${wO}%)`, val: oPart.toFixed(1), max: `${wO}` }
+        ];
+      }
+
+      const finalAgg = Math.max(0, Math.min(100, aggregate));
+      const guide = COURSE_CUTOFF_GUIDE[course] || { strong: 65, fair: 55, note: "" };
+
+      let statusLabel = "";
+      let statusCls = "";
+      let standingText = "";
+
+      if (creditCount < 5) {
+        statusLabel = "Credit Requirement";
+        statusCls = "bg-amber-100 text-amber-900 border-amber-300";
+        standingText = `You have ${creditCount}/5 credits in the selected grades. Most university courses require at least 5 O'Level credits including English and Mathematics.`;
+      } else if (finalAgg >= guide.strong) {
+        statusLabel = "Strong Standing";
+        statusCls = "bg-emerald-100 text-emerald-900 border-emerald-300";
+        standingText = `Your ${finalAgg.toFixed(1)}% aggregate sits in a strong competitive zone (~${guide.strong}%+) for ${course}.`;
+      } else if (finalAgg >= guide.fair) {
+        statusLabel = "Moderate / Fair";
+        statusCls = "bg-amber-100 text-amber-900 border-amber-300";
+        standingText = `Your ${finalAgg.toFixed(1)}% is in a moderate range (${guide.fair}%–${guide.strong}%) for ${course}. Boosting Post-UTME or reviewing options helps.`;
+      } else {
+        statusLabel = "Below Target";
+        statusCls = "bg-red-100 text-red-900 border-red-300";
+        standingText = `Your ${finalAgg.toFixed(1)}% is below typical competitive benchmarks (~${guide.strong}%) for ${course}.`;
+      }
+
+      document.getElementById("agg-result-card").innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Aggregate Estimate • ${course}
+            </span>
+            <div class="text-3xl font-extrabold text-brand-900 mt-0.5">
+              ${finalAgg.toFixed(1)}<span class="text-base font-bold text-slate-400"> / 100</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl text-xs font-bold border ${statusCls}">
+            ${statusLabel}
+          </span>
+        </div>
+
+        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden border border-slate-200/70">
+          <div
+            class="h-full rounded-full bg-gradient-to-r from-brand-600 to-amber-400 transition-all duration-300"
+            style="width: ${finalAgg}%"
+          ></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          ${parts.map((p) => `
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-2 text-center">
+              <div class="text-[10px] font-semibold text-slate-500 truncate">${p.label}</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-0.5">${p.val}</div>
+              <div class="text-[10px] text-slate-400">max ${p.max}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+          ${standingText} <span class="text-slate-500">(${guide.note})</span>
+        </p>
+      `;
+    }
+
+    // =========================================================================
+    // 15. ALOC STATION (v1) LIVE QUESTION BANK ADAPTER FOR MYTUTORIAL
+    // =========================================================================
+    const ALOC_STATION = {
+      baseUrl: "https://dev.aloc.com.ng/api/v1",
+      apiKey: "aloc_CIDis5HKkkCAJ8Yc9yJV1uNsEjrAyY2SMC3E263G", // Paste your aloc_live_... key here when testing locally
+      storageKey: "mytutorial_aloc_cache_v1",
+
+      // Maps MyTutorial's 9 subject labels to clean API subject slugs
+      subjectMap: {
+        "English Language / Use of English": "english",
+        "General Mathematics": "mathematics",
+        "Biology": "biology",
+        "Chemistry": "chemistry",
+        "Physics": "physics",
+        "Economics": "economics",
+        "Government": "government",
+        "Financial Accounting": "accounting",
+        "Literature-in-English": "literature"
+      }
+    };
+
+    function getAlocStorageBucket() {
+      try {
+        const raw = localStorage.getItem(ALOC_STATION.storageKey);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          jamb: parsed.jamb && typeof parsed.jamb === "object" ? parsed.jamb : {},
+          waecObj: parsed.waecObj && typeof parsed.waecObj === "object" ? parsed.waecObj : {},
+          putme: parsed.putme && typeof parsed.putme === "object" ? parsed.putme : {},
+          cursors: parsed.cursors && typeof parsed.cursors === "object" ? parsed.cursors : {}
+        };
+      } catch (err) {
+        return { jamb: {}, waecObj: {}, putme: {}, cursors: {} };
+      }
+    }
+
+    function saveAlocBucket(bucket) {
+      try {
+        localStorage.setItem(ALOC_STATION.storageKey, JSON.stringify({
+          savedAt: Date.now(),
+          jamb: bucket.jamb,
+          waecObj: bucket.waecObj,
+          putme: bucket.putme,
+          cursors: bucket.cursors || {}
+        }));
+      } catch (err) {
+        console.warn("Could not save ALOC cache:", err);
+      }
+    }
+
+    function mergeUniqueQuestions(existingList = [], incomingList = []) {
+      const seen = new Set();
+      const merged = [];
+
+      for (const item of existingList) {
+        const key = String(item.question || "").trim().toLowerCase() || String(item.id);
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push(item);
+        }
+      }
+
+      let addedCount = 0;
+      for (const item of incomingList) {
+        const key = String(item.question || "").trim().toLowerCase() || String(item.id);
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push(item);
+          addedCount += 1;
+        }
+      }
+
+      return { merged, addedCount };
+    }
+
+    function extractAlocOptions(raw) {
+      // Check common array or object shapes returned by ALOC v1 / legacy payloads
+      if (Array.isArray(raw.options) && raw.options.length >= 2) {
+        return raw.options.map((o) => (typeof o === "object" && o !== null ? (o.text ?? o.label ?? o.value ?? String(o)) : String(o)));
+      }
+      if (Array.isArray(raw.choices) && raw.choices.length >= 2) {
+        return raw.choices.map((o) => (typeof o === "object" && o !== null ? (o.text ?? o.label ?? o.value ?? String(o)) : String(o)));
+      }
+
+      const optObj = raw.option || raw.options || raw.choices || null;
+      if (optObj && typeof optObj === "object" && !Array.isArray(optObj)) {
+        const extracted = ["a", "b", "c", "d", "e"]
+          .map((k) => optObj[k] ?? optObj[k.toUpperCase()])
+          .filter((v) => v !== undefined && v !== null && String(v).trim() !== "");
+        if (extracted.length >= 2) {
+          return extracted.map(String);
+        }
+      }
+
+      const flatKeys = ["option_a", "option_b", "option_c", "option_d", "optionA", "optionB", "optionC", "optionD"]
+        .map((k) => raw[k])
+        .filter((v) => v !== undefined && v !== null && String(v).trim() !== "");
+      if (flatKeys.length >= 2) {
+        return flatKeys.map(String);
+      }
+
+      return null;
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function normalizeAlocQuestion(raw, fallbackSubject, index, modePrefix) {
+      const options = extractAlocOptions(raw);
+      const hasRealOptions = Array.isArray(options) && options.length >= 2;
+      const safeOptions = (hasRealOptions ? options : ["Option A", "Option B", "Option C", "Option D"]).map(esc);
+
+      let correctIdx = 0;
+      const ans = raw.correctAnswer ?? raw.correct_answer ?? raw.answer ?? raw.correct ?? raw.solutionOption;
+      if (typeof ans === "number" && ans >= 0 && ans < safeOptions.length) {
+        correctIdx = ans;
+      } else if (typeof ans === "string") {
+        const letterMap = { a: 0, b: 1, c: 2, d: 3, e: 4 };
+        const clean = ans.trim().toLowerCase();
+        if (letterMap[clean] !== undefined && letterMap[clean] < safeOptions.length) {
+          correctIdx = letterMap[clean];
+        } else {
+          const found = safeOptions.findIndex((o) => String(o).trim().toLowerCase() === clean);
+          if (found !== -1) correctIdx = found;
+        }
+      }
+
+      const qText = esc(raw.question || raw.text || raw.stem || raw.body || "Question text unavailable.");
+      const passagePrefix = raw.hasPassage && raw.section ? `[Passage]\n${esc(raw.section)}\n\n` : "";
+
+      return {
+        id: raw.id ? `api-${modePrefix}-${raw.id}` : `api-${modePrefix}-${fallbackSubject}-${index}-${Date.now()}`,
+        topic: esc(raw.topic || raw.metadata?.topic || raw.category || "Past Question Bank"),
+        schoolStyle: esc(raw.institution || raw.schoolStyle || "General Federal / State P-UTME"),
+        question: `${passagePrefix}${qText}`,
+        options: safeOptions,
+        correct: correctIdx,
+        answerText: `${["A", "B", "C", "D", "E"][correctIdx] || "A"} — ${safeOptions[correctIdx]}`,
+        en: esc(raw.explanation || raw.solution || "Explanation synced from ALOC bank."),
+        _missingOptions: !hasRealOptions,
+        _missingOptions: !hasRealOptions
+      };
+    }
+
+    function loadAlocCache() {
+      const bucket = getAlocStorageBucket();
+      let restored = false;
+
+      Object.keys(bucket.jamb).forEach((subj) => {
+        const cleaned = Array.isArray(bucket.jamb[subj]) ? bucket.jamb[subj].filter(isRealQuestion) : [];
+        if (cleaned.length) {
+          JAMB_QUESTIONS[subj] = mergeUniqueQuestions(JAMB_QUESTIONS[subj] || [], cleaned).merged;
+          restored = true;
+        }
+      });
+
+      Object.keys(bucket.waecObj).forEach((subj) => {
+        if (Array.isArray(bucket.waecObj[subj]) && bucket.waecObj[subj].length) {
+          WAEC_OBJ_QUESTIONS[subj] = mergeUniqueQuestions(WAEC_OBJ_QUESTIONS[subj] || [], bucket.waecObj[subj]).merged;
+          restored = true;
+        }
+      });
+
+      Object.keys(bucket.putme).forEach((subj) => {
+        if (Array.isArray(bucket.putme[subj]) && bucket.putme[subj].length) {
+          POSTUTME_QA_BANK[subj] = mergeUniqueQuestions(POSTUTME_QA_BANK[subj] || [], bucket.putme[subj]).merged;
+          restored = true;
+        }
+      });
+
+      return restored;
+    }
+
+    function clearAlocCache() {
+      try {
+        localStorage.removeItem(ALOC_STATION.storageKey);
+        showToast("Cleared cached API questions.");
+      } catch (err) {
+        console.warn("Could not clear ALOC cache:", err);
+      }
+    }
+
+    async function syncAlocQuestionsForSubject(targetMode = "jamb", subjectLabel = appState.selectedSubject, limit = 10) {
+      if (!ALOC_STATION.apiKey || ALOC_STATION.apiKey === "YOUR_ALOC_LIVE_KEY") {
+        showToast("Add your ALOC API key inside index.html to sync live questions.");
+        return;
+      }
+
+      const slug = ALOC_STATION.subjectMap[subjectLabel] || subjectLabel.toLowerCase();
+      const examTypeMap = {
+        jamb: "jamb",
+        waec: appState.examBoard.toLowerCase(),
+        postutme: "post_utme"
+      };
+      const examType = examTypeMap[targetMode] || "jamb";
+      const safeLimit = Math.min(limit, 15);
+      const bucket = getAlocStorageBucket();
+      const cursorKey = `${targetMode}:${subjectLabel}:${examType}`;
+      const savedCursor = bucket.cursors?.[cursorKey];
+
+      let url = `${ALOC_STATION.baseUrl}/questions?subject=${encodeURIComponent(slug)}&examType=${encodeURIComponent(examType)}&limit=${safeLimit}`;
+      if (savedCursor) {
+        url += `&cursor=${encodeURIComponent(savedCursor)}`;
+      }
+
+      try {
+        showToast(`Syncing ${subjectLabel} (${examType.toUpperCase()})...`);
+        const res = await fetch(url, {
+          method: "GET",
+          headers: {
+            "Accept": "application/json",
+            "X-API-Key": ALOC_STATION.apiKey
+          }
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const payload = await res.json();
+        const items = Array.isArray(payload.data) ? payload.data : (Array.isArray(payload) ? payload : []);
+        if (!items.length) {
+          // Reset cursor if we reached the end so future syncs can start fresh
+          if (bucket.cursors && bucket.cursors[cursorKey]) {
+            delete bucket.cursors[cursorKey];
+            saveAlocBucket(bucket);
+          }
+          showToast("No more new questions returned for this filter.");
+          return;
+        }
+
+        const nextCursor = payload.pagination?.nextCursor || payload.meta?.pagination?.nextCursor || null;
+        const hasMore = payload.pagination?.hasMore ?? true;
+        bucket.cursors = bucket.cursors || {};
+        if (nextCursor && hasMore) {
+          bucket.cursors[cursorKey] = nextCursor;
+        } else {
+          delete bucket.cursors[cursorKey];
+        }
+
+        const allNormalized = items.map((q, idx) => normalizeAlocQuestion(q, slug, idx, targetMode[0]));
+        const missingOptionCount = allNormalized.filter((q) => q._missingOptions).length;
+        const normalized = allNormalized.filter(isRealQuestion);
+
+        if (targetMode === "jamb") {
+          const { merged, addedCount } = mergeUniqueQuestions(JAMB_QUESTIONS[subjectLabel] || [], normalized);
+          JAMB_QUESTIONS[subjectLabel] = merged;
+          bucket.jamb[subjectLabel] = mergeUniqueQuestions(bucket.jamb[subjectLabel] || [], normalized).merged;
+          saveAlocBucket(bucket);
+          appState.jambQuestions = buildJambQuestionList();
+          renderJambView();
+          if (missingOptionCount > 0) {
+            showToast(`Added ${addedCount} Qs, but ${missingOptionCount} lacked option fields in API response.`);
+          } else {
+            showToast(addedCount > 0 ? `Added ${addedCount} new questions to ${subjectLabel}!` : "No new unique questions (duplicates skipped).");
+          }
+        } else if (targetMode === "waec") {
+          const { merged, addedCount } = mergeUniqueQuestions(WAEC_OBJ_QUESTIONS[subjectLabel] || [], normalized);
+          WAEC_OBJ_QUESTIONS[subjectLabel] = merged;
+          bucket.waecObj[subjectLabel] = mergeUniqueQuestions(bucket.waecObj[subjectLabel] || [], normalized).merged;
+          saveAlocBucket(bucket);
+          appState.waecObjQuestions = WAEC_OBJ_QUESTIONS[appState.selectedSubject] || [];
+          renderWaecObjView();
+          showToast(addedCount > 0 ? `Added ${addedCount} new questions to ${subjectLabel}!` : "No new unique questions (duplicates skipped).");
+        } else if (targetMode === "postutme") {
+          const { merged, addedCount } = mergeUniqueQuestions(POSTUTME_QA_BANK[subjectLabel] || [], normalized);
+          POSTUTME_QA_BANK[subjectLabel] = merged;
+          bucket.putme[subjectLabel] = mergeUniqueQuestions(bucket.putme[subjectLabel] || [], normalized).merged;
+          saveAlocBucket(bucket);
+          renderPutmeQaList();
+          showToast(addedCount > 0 ? `Added ${addedCount} new questions to ${subjectLabel}!` : "No new unique questions (duplicates skipped).");
+        }
+      } catch (err) {
+        console.error("ALOC sync error:", err);
+        showToast(`API sync failed (${err.message}). Keeping local bank.`);
+      }
+    }
+
+    // Automatically restore cached API questions on startup if present
+    document.addEventListener("DOMContentLoaded", () => {
+      if (loadAlocCache()) {
+        if (appState.jambQuestions?.length) initJambSession(false);
+        if (appState.waecObjQuestions?.length) initWaecObjSession(false);
+        renderPutmeQaList();
+      }
+    });
+  </script>
+</body>
+</html>
